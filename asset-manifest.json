@@ -1,13 +1,13 @@
 {
   "files": {
     "main.css": "/PlineStudio/static/css/main.ac7812ba.css",
-    "main.js": "/PlineStudio/static/js/main.ec46a859.js",
+    "main.js": "/PlineStudio/static/js/main.3b8c56f1.js",
     "index.html": "/PlineStudio/index.html",
     "main.ac7812ba.css.map": "/PlineStudio/static/css/main.ac7812ba.css.map",
-    "main.ec46a859.js.map": "/PlineStudio/static/js/main.ec46a859.js.map"
+    "main.3b8c56f1.js.map": "/PlineStudio/static/js/main.3b8c56f1.js.map"
   },
   "entrypoints": [
     "static/css/main.ac7812ba.css",
-    "static/js/main.ec46a859.js"
+    "static/js/main.3b8c56f1.js"
   ]
 }
