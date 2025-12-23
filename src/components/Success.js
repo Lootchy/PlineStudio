@@ -57,7 +57,8 @@ const Success = () => {
             <h1 style={{color: 'red'}}>Oups !</h1>
             <p>Impossible de récupérer les détails de la commande.</p>
             <p>Si vous avez été débité, contactez-nous.</p>
-            <button className="btn-primary" onClick={() => window.location.href = '/'}>
+            {/* ✅ CORRECTION : On renvoie vers l'accueil du projet avec le paramètre */}
+            <button className="btn-primary" onClick={() => window.location.href = '?page=accueil'}>
               Retour à l'accueil
             </button>
           </div>
@@ -87,9 +88,10 @@ const Success = () => {
             Vous recevrez un email avec le numéro de suivi dès l'expédition.
           </p>
           
+          {/* ✅ CORRECTION : On renvoie vers la galerie du projet avec le paramètre */}
           <button 
             className="btn-primary"
-            onClick={() => window.location.href = '/'}
+            onClick={() => window.location.href = '?page=galerie'}
           >
             Retour à la galerie
           </button>
