@@ -25,9 +25,9 @@ const Footer = () => {
           
           <div className="footer-section">
             <h4>Contact</h4>
-            <p>contact@atelierdart.fr</p>
+            <p>plinestudio25@gmail.com</p>
             <p>+33 6 12 34 56 78</p>
-            <p>St Prex, Suisse</p>
+            <p>Genève, Suisse</p>
           </div>
         </div>
         
