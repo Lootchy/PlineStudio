@@ -64,7 +64,7 @@ const Contact = () => {
             <div className="info-item">
               <span className="icon">📧</span>
               {/* Ici on met ton vrai mail pour l'affichage, ou une variable si tu préfères */}
-              <span>contact@atelierdart.fr</span>
+              <span>plinestudio25@gmail.com</span>
             </div>
             <div className="info-item">
               <span className="icon">📱</span>
@@ -72,7 +72,7 @@ const Contact = () => {
             </div>
             <div className="info-item">
               <span className="icon">📍</span>
-              <span>Lyon, Rhône-Alpes, France</span>
+              <span>Genève, Suisse</span>
             </div>
             
             <div className="social-links">

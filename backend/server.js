@@ -8,11 +8,27 @@ const nodemailer = require('nodemailer');
 
 const app = express();
 
+const allowedOrigins = [
+  'http://localhost:3000',               // Ton ordinateur
+  'https://lootchy.github.io',           // Ton site GitHub Pages
+  'https://lootchy.github.io/PlineStudio' // Variante avec le dossier (par sécurité)
+];
+
 // Middleware
 app.use(cors({
-  origin: clientURL,
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.some(url => origin.includes(url) || url.includes(origin))) {
+      callback(null, true);
+    } else {
+      console.log("🚫 CORS Bloqué pour :", origin);
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
+
 app.use(express.json());
 
 // Configuration email
