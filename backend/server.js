@@ -31,25 +31,26 @@ app.use(cors({
 
 app.use(express.json());
 
-// Configuration email
+
 const transporter = nodemailer.createTransport({
   host: 'smtp.gmail.com',
-  port: 465,
-  secure: true,
+  port: 587,          
+  secure: false,         
   auth: {
     user: process.env.EMAIL_USER,
     pass: process.env.EMAIL_PASS
   },
-  connectionTimeout: 10000, 
-  greetingTimeout: 10000,
-  socketTimeout: 10000
+  tls: {
+    rejectUnauthorized: false
+  }
 });
 
-transporter.verify(function (error, success) {
+
+transporter.verify((error, success) => {
   if (error) {
-    console.log('❌ Erreur de connexion SMTP :', error);
+    console.error('❌ ERREUR CONNEXION GMAIL :', error);
   } else {
-    console.log('✅ Serveur prêt à envoyer des emails');
+    console.log('✅ Serveur prêt à envoyer des emails (Port 587)');
   }
 });
 
