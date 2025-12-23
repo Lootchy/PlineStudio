@@ -194,6 +194,60 @@ app.get('/payment-status/:sessionId', async (req, res) => {
   }
 });
 
+// ============================================
+// ROUTE 3 : FORMULAIRE DE CONTACT
+// ============================================
+app.post('/send-contact-email', async (req, res) => {
+  const { name, email, message } = req.body;
+
+  try {
+    // 1. Email pour TOI (L'admin)
+    const mailToAdmin = {
+      from: process.env.EMAIL_USER,
+      to: process.env.EMAIL_USER, // Tu reçois le message sur ta propre boîte
+      replyTo: email, // Pour répondre directement au client en cliquant sur "Répondre"
+      subject: `📩 Nouveau message de ${name}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; border: 1px solid #ddd; padding: 20px;">
+          <h2 style="color: #d4af37;">Nouveau message du site</h2>
+          <p><strong>De :</strong> ${name} (<a href="mailto:${email}">${email}</a>)</p>
+          <hr>
+          <p><strong>Message :</strong></p>
+          <p style="background: #f9f9f9; padding: 15px; border-left: 3px solid #d4af37; white-space: pre-wrap;">${message}</p>
+        </div>
+      `
+    };
+
+    // 2. Email de confirmation pour le CLIENT (Optionnel mais pro)
+    const mailToClient = {
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject: 'Nous avons bien reçu votre message - Atelier d\'Art',
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px;">
+          <h2 style="color: #d4af37;">Bonjour ${name},</h2>
+          <p>Merci de nous avoir contactés. Nous avons bien reçu votre message et nous reviendrons vers vous dans les plus brefs délais.</p>
+          <p>À très bientôt,<br>L'équipe de l'Atelier</p>
+          <hr>
+          <p style="color: #888; font-size: 12px;">Ceci est un message automatique, merci de ne pas y répondre directement.</p>
+        </div>
+      `
+    };
+
+    // Envoi des deux mails
+    await Promise.all([
+      transporter.sendMail(mailToAdmin),
+      transporter.sendMail(mailToClient)
+    ]);
+
+    res.json({ success: true, message: 'Emails envoyés' });
+
+  } catch (error) {
+    console.error('Erreur Contact:', error);
+    res.status(500).json({ error: 'Erreur lors de l\'envoi du message' });
+  }
+});
+
 const PORT = process.env.PORT || 4242;
 app.listen(PORT, () => {
   console.log(`🚀 Serveur backend sécurisé sur le port ${PORT}`);

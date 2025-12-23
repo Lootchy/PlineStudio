@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Récupère ces infos dans Project Settings > API
-const supabaseUrl = 'https://emkzouawbqeptxyrayyl.supabase.co';
-const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVta3pvdWF3YnFlcHR4eXJheXlsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU3MjE1MTYsImV4cCI6MjA4MTI5NzUxNn0.EP7uUqvAjT09puJUEk6ng2HoGawikvFZtlGLs2h-Qz8';
+// On utilise process.env pour sécuriser et rendre flexible
+const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
+const supabaseKey = process.env.REACT_APP_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error('Clés Supabase manquantes dans le fichier .env');
+}
 
 export const supabase = createClient(supabaseUrl, supabaseKey);
