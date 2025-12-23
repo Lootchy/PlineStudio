@@ -45,6 +45,14 @@ const transporter = nodemailer.createTransport({
   socketTimeout: 10000
 });
 
+transporter.verify(function (error, success) {
+  if (error) {
+    console.log('❌ Erreur de connexion SMTP :', error);
+  } else {
+    console.log('✅ Serveur prêt à envoyer des emails');
+  }
+});
+
 app.get('/', (req, res) => {
   res.json({ message: 'Backend Atelier d\'Art - OK ✅' });
 });
@@ -79,8 +87,8 @@ app.post('/create-checkout-session', async (req, res) => {
         quantity: 1,
       })),
       mode: 'payment',
-      success_url: `${clientURL}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${clientURL}/galerie`,
+      success_url: `${clientURL}/?page=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${clientURL}/?page=galerie`,
     });
 
     res.json({ url: session.url });

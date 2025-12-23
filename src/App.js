@@ -35,19 +35,22 @@ function App() {
     return () => subscription.unsubscribe();
   }, []);
 
-  // 2. GESTION DU ROUTING (Ton code existant)
+  // 2. GESTION DU ROUTING
   useEffect(() => {
-    const path = window.location.pathname;
-    const search = window.location.search;
-    
-    if (path === '/admin') {
-      setCurrentPage('admin');
-    } else if (path === '/success' || search.includes('session_id')) {
-      setCurrentPage('success');
-    }
-  }, []);
+      const params = new URLSearchParams(window.location.search);
+      const pageParam = params.get('page');
+      
+      if (pageParam === 'success') {
+        setCurrentPage('success');
+      } else if (pageParam === 'galerie') {
+        setCurrentPage('galerie');
+      } else if (pageParam === 'admin') {
+        setCurrentPage('admin');
+      } else {
+      }
+    }, []);
 
-  // 3. GESTION DES TITRES (Ton code existant)
+  // 3. GESTION DES TITRES
   useEffect(() => {
     const titles = {
       accueil: 'Atelier d\'Art - Créations Artisanales',
