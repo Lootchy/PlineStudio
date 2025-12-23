@@ -11,12 +11,12 @@ import APropos from './components/APropos';
 import Footer from './components/Footer';
 import MouseTrail from './components/MouseTrail';
 import Success from './components/Success';
-import AdminLogin from './components/Admin/AdminLogin'; // Version modifiée (sans props onLogin)
-import AdminPanel from './components/Admin/AdminPanel'; // Version modifiée (Supabase)
+import AdminLogin from './components/Admin/AdminLogin';
+import AdminPanel from './components/Admin/AdminPanel';
 
 function App() {
   const [currentPage, setCurrentPage] = useState('accueil');
-  const [session, setSession] = useState(null); // On remplace isAdminLoggedIn par session
+  const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
 
   // 1. GESTION DE LA SÉCURITÉ (SUPABASE)
@@ -103,7 +103,9 @@ function App() {
         {renderPage()}
       </main>
       
-      {currentPage !== 'success' && currentPage !== 'admin' && <Footer />}
+      {currentPage !== 'success' && currentPage !== 'admin' && (
+        <Footer setCurrentPage={setCurrentPage} />
+      )}
     </div>
   );
 }
