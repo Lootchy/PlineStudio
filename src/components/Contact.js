@@ -1,128 +1,89 @@
 import React, { useState } from 'react';
+import emailjs from '@emailjs/browser';
 import './Contact.css';
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  });
-  
-  const [status, setStatus] = useState(''); // 'sending', 'success', 'error'
-  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4242';
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [status, setStatus] = useState('');
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    
-    // Petite validation basique
-    if (!formData.name || !formData.email || !formData.message) {
-      alert("Merci de remplir tous les champs !");
-      return;
-    }
+    if (!formData.name || !formData.email || !formData.message) return;
 
     setStatus('sending');
 
-    try {
-      const response = await fetch(`${API_URL}/send-contact-email`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
+    // 👇 TES INFOS
+    const serviceID = 'service_kfnavho'; 
+    const templateAdminID = 'template_i3869up'; // Ton template Universel
+    const publicKey = 'jfqgj4uQ-XdvWp_JP';
 
-      if (response.ok) {
+    // On construit le HTML du message ici
+    const messageHTML = `
+      <p><strong>De :</strong> ${formData.name}</p>
+      <p><strong>Email :</strong> <a href="mailto:${formData.email}">${formData.email}</a></p>
+      <div style="background:#f9f9f9; padding:15px; border-left:4px solid #d4af37; margin-top:10px;">
+        ${formData.message.replace(/\n/g, '<br>')}
+      </div>
+    `;
+
+    const templateParams = {
+      subject: `📩 Nouveau message de ${formData.name}`, // Sujet du mail
+      title: 'Nouveau Message Contact',                 // Titre dans le mail
+      html_content: messageHTML,                        // Le contenu
+      to_email: 'plinestudio25@gmail.com'               // Ton email
+    };
+
+    emailjs.send(serviceID, templateAdminID, templateParams, publicKey)
+      .then(() => {
         setStatus('success');
-        setFormData({ name: '', email: '', message: '' }); // On vide le formulaire
-        
-        // On remet le statut à zéro après 5 secondes
+        setFormData({ name: '', email: '', message: '' });
         setTimeout(() => setStatus(''), 5000);
-      } else {
+      })
+      .catch((err) => {
+        console.error(err);
         setStatus('error');
-      }
-    } catch (error) {
-      console.error("Erreur:", error);
-      setStatus('error');
-    }
+      });
   };
 
   return (
-    <div className="contact">
+    <div className="contact-page">
       <div className="container">
-        <h1 className="section-title">Contactez-nous</h1>
-        <p className="section-subtitle">Une question ? Une commande personnalisée ?</p>
-
-        <div className="contact-content">
-          {/* Bloc Informations (Gauche) */}
+        <div className="contact-wrapper">
+          
+          {/* Infos de gauche */}
           <div className="contact-info">
-            <h3>Informations</h3>
-            <div className="info-item">
-              <span className="icon">📧</span>
-              {/* Ici on met ton vrai mail pour l'affichage, ou une variable si tu préfères */}
-              <span>plinestudio25@gmail.com</span>
-            </div>
-            <div className="info-item">
-              <span className="icon">📱</span>
-              <span>+33 6 12 34 56 78</span>
-            </div>
-            <div className="info-item">
-              <span className="icon">📍</span>
-              <span>Genève, Suisse</span>
-            </div>
-            
-            <div className="social-links">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="social-icon">
-                <span>Instagram</span>
-              </a>
-              <a href="https://pinterest.com" target="_blank" rel="noreferrer" className="social-icon">
-                <span>Pinterest</span>
-              </a>
-            </div>
+            <h2>Contactez-nous</h2>
+            <p>Une question sur une œuvre ? Un projet personnalisé ?</p>
+            <p>N'hésitez pas à nous écrire.</p>
+            <div className="info-item">📧 plinestudio25@gmail.com</div>
+            <div className="info-item">📍 Genève, Suisse</div>
           </div>
 
-          {/* Bloc Formulaire (Droite) */}
-          <div className="contact-form-wrapper">
+          {/* Formulaire */}
+          <div className="contact-form">
             <div className="form-group">
               <label htmlFor="name">Nom</label>
               <input 
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                placeholder="Votre nom"
-                required
+                type="text" id="name" name="name" 
+                value={formData.name} onChange={handleChange} required 
               />
             </div>
 
             <div className="form-group">
               <label htmlFor="email">Email</label>
               <input 
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="votre@email.com"
-                required
+                type="email" id="email" name="email" 
+                value={formData.email} onChange={handleChange} required 
               />
             </div>
 
             <div className="form-group">
               <label htmlFor="message">Message</label>
               <textarea 
-                id="message"
-                name="message"
-                rows="6"
-                value={formData.message}
-                onChange={handleChange}
-                placeholder="Votre message..."
-                required
+                id="message" name="message" rows="5" 
+                value={formData.message} onChange={handleChange} required 
               ></textarea>
             </div>
 
@@ -130,23 +91,12 @@ const Contact = () => {
               onClick={handleSubmit} 
               className="btn-primary btn-full"
               disabled={status === 'sending'}
-              style={{ opacity: status === 'sending' ? 0.7 : 1 }}
             >
-              {status === 'sending' ? 'Envoi en cours...' : 'Envoyer'}
+              {status === 'sending' ? 'Envoi...' : 'Envoyer'}
             </button>
 
-            {/* Messages de confirmation / erreur */}
-            {status === 'success' && (
-              <p style={{ color: 'green', marginTop: '10px', fontWeight: 'bold' }}>
-                ✅ Message envoyé avec succès !
-              </p>
-            )}
-            {status === 'error' && (
-              <p style={{ color: 'red', marginTop: '10px', fontWeight: 'bold' }}>
-                ❌ Une erreur est survenue. Réessayez plus tard.
-              </p>
-            )}
-
+            {status === 'success' && <p style={{color: 'green', marginTop:'15px', fontWeight:'bold'}}>✅ Message envoyé !</p>}
+            {status === 'error' && <p style={{color: 'red', marginTop:'15px', fontWeight:'bold'}}>❌ Une erreur est survenue.</p>}
           </div>
         </div>
       </div>
