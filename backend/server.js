@@ -5,7 +5,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const app = express();
 
-// 1. Configuration CORS plus robuste
+// 1. Configuration CORS
 const clientURL = process.env.CLIENT_URL || 'http://localhost:3000';
 const allowedOrigins = [
   'http://localhost:3000',
@@ -15,13 +15,8 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: function (origin, callback) {
-    // Autoriser les requêtes sans origine (comme Postman ou applications mobiles)
     if (!origin) return callback(null, true);
-    
-    // Vérifier si l'origine est autorisée
-    const isAllowed = allowedOrigins.some(url => origin.includes(url) || url.includes(origin));
-    
-    if (isAllowed) {
+    if (allowedOrigins.some(url => origin.includes(url) || url.includes(origin))) {
       callback(null, true);
     } else {
       console.log('🚫 CORS Bloqué pour :', origin);
@@ -31,11 +26,10 @@ app.use(cors({
   credentials: true
 }));
 
-// 2. Parser JSON (Vital pour lire le body)
 app.use(express.json());
 
 // ============================================
-// ROUTE DE DEBUG (Pour tester si le serveur est en vie)
+// ROUTE DE DEBUG
 // ============================================
 app.get('/', (req, res) => {
   res.send('Serveur Stripe Pline Studio est EN LIGNE 🟢');
@@ -46,36 +40,48 @@ app.get('/', (req, res) => {
 // ============================================
 app.post('/create-checkout-session', async (req, res) => {
   try {
-    console.log("🛒 Réception demande paiement. Body:", req.body); // LOG IMPORTANT
+    console.log("🛒 Réception demande paiement. Body:", req.body);
 
-    const { cart } = req.body;
+    // ✅ FIX : On récupère 'items' (comme envoyé par Cart.js) et non 'cart'
+    const { items, customerEmail } = req.body;
 
     // --- SÉCURITÉ ANTI-CRASH ---
-    if (!cart) {
-      console.error("❌ Erreur: Panier manquant dans la requête");
-      return res.status(400).json({ error: "Panier introuvable (cart is undefined)" });
+    if (!items) {
+      console.error("❌ Erreur: 'items' manquant dans la requête");
+      return res.status(400).json({ error: "Panier introuvable (items missing)" });
     }
-
-    if (!Array.isArray(cart) || cart.length === 0) {
-      console.error("❌ Erreur: Panier vide ou format incorrect");
+    if (!Array.isArray(items) || items.length === 0) {
+      console.error("❌ Erreur: Panier vide");
       return res.status(400).json({ error: "Le panier est vide" });
     }
     // ---------------------------
-  
-    const lineItems = cart.map((product) => ({
-      price_data: {
-        currency: 'eur',
-        product_data: {
-          name: product.title,
-          images: [product.image],
+
+    const lineItems = items.map((product) => {
+      // Nettoyage du prix (si c'est "25€" ou "25,00", on veut le nombre)
+      let unitAmount = 0;
+      if (typeof product.price === 'string') {
+          unitAmount = parseFloat(product.price.replace('€', '').replace(',', '.'));
+      } else {
+          unitAmount = product.price;
+      }
+
+      return {
+        price_data: {
+          currency: 'eur',
+          product_data: {
+            name: product.name, // Cart.js envoie 'name', pas 'title'
+            images: [product.image],
+            description: `Artisanat - ${product.category}`,
+          },
+          unit_amount: Math.round(unitAmount * 100), // Conversion en centimes
         },
-        unit_amount: Math.round(product.price * 100),
-      },
-      quantity: 1,
-    }));
+        quantity: 1,
+      };
+    });
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
+      customer_email: customerEmail, // On passe l'email du client à Stripe
       line_items: lineItems,
       mode: 'payment',
       shipping_address_collection: {
@@ -84,13 +90,15 @@ app.post('/create-checkout-session', async (req, res) => {
       phone_number_collection: {
         enabled: true,
       },
-      // On utilise clientURL défini plus haut ou l'origine de la requête
+      // Url de redirection dynamique
       success_url: `${req.headers.origin || clientURL}/?page=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.origin || clientURL}/?page=galerie`,
     });
 
     console.log("✅ Session Stripe créée:", session.id);
-    res.json({ id: session.id });
+    
+    // ✅ FIX : Cart.js attend une propriété { url: ... } pour faire la redirection
+    res.json({ url: session.url });
 
   } catch (error) {
     console.error('🔥 Erreur CRITIQUE Stripe:', error);
@@ -104,7 +112,6 @@ app.post('/create-checkout-session', async (req, res) => {
 app.get('/payment-status/:sessionId', async (req, res) => {
   try {
     const sessionId = req.params.sessionId;
-    
     const session = await stripe.checkout.sessions.retrieve(sessionId);
     const lineItems = await stripe.checkout.sessions.listLineItems(sessionId);
 
