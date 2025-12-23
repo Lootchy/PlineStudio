@@ -4,6 +4,7 @@ import './Cart.css';
 const Cart = ({ cartItems, setCartItems, onClose }) => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
+  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4242';
 
   const total = cartItems.reduce((sum, item) => {
     return sum + parseFloat(item.price.replace('€', '').replace(',', '.'));
@@ -24,7 +25,7 @@ const Cart = ({ cartItems, setCartItems, onClose }) => {
 
     try {
       // 1. Appel au backend
-      const response = await fetch('http://localhost:4242/create-checkout-session', {
+      const response = await fetch(`${API_URL}/create-checkout-session`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

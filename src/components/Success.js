@@ -4,7 +4,8 @@ import './Success.css';
 const Success = () => {
   const [status, setStatus] = useState('loading');
   const [orderDetails, setOrderDetails] = useState(null);
-  
+  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4242';
+
   // Cette référence sert à empêcher le double appel en mode développement
   const hasCalledBackend = useRef(false);
 
@@ -19,7 +20,7 @@ const Success = () => {
       // SINON, on marque qu'on va le faire, et on lance l'appel
       hasCalledBackend.current = true;
 
-      fetch(`http://localhost:4242/payment-status/${sessionId}`)
+      fetch(`${API_URL}/payment-status/${sessionId}`)
         .then(res => res.json())
         .then(data => {
           setOrderDetails(data);
