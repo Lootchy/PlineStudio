@@ -42,13 +42,12 @@ app.post('/create-checkout-session', async (req, res) => {
   try {
     console.log("🛒 Réception demande paiement. Body:", req.body);
 
-    // ✅ FIX : On récupère 'items' (comme envoyé par Cart.js) et non 'cart'
     const { items, customerEmail } = req.body;
 
     // --- SÉCURITÉ ANTI-CRASH ---
     if (!items) {
-      console.error("❌ Erreur: 'items' manquant dans la requête");
-      return res.status(400).json({ error: "Panier introuvable (items missing)" });
+      console.error("❌ Erreur: 'items' manquant");
+      return res.status(400).json({ error: "Panier introuvable" });
     }
     if (!Array.isArray(items) || items.length === 0) {
       console.error("❌ Erreur: Panier vide");
@@ -56,8 +55,19 @@ app.post('/create-checkout-session', async (req, res) => {
     }
     // ---------------------------
 
+    // ✅ FIX URL DE RETOUR (C'est ici qu'on répare le 404)
+    // On récupère l'origine (ex: https://lootchy.github.io)
+    let returnUrl = req.headers.origin || clientURL;
+    
+    // Si on est sur GitHub Pages, on doit ajouter le nom du projet '/PlineStudio'
+    // sinon ça renvoie à la racine qui n'existe pas.
+    if (returnUrl.includes('github.io') && !returnUrl.includes('PlineStudio')) {
+      returnUrl += '/PlineStudio';
+    }
+
+    console.log("🔗 URL de retour calculée :", returnUrl);
+
     const lineItems = items.map((product) => {
-      // Nettoyage du prix (si c'est "25€" ou "25,00", on veut le nombre)
       let unitAmount = 0;
       if (typeof product.price === 'string') {
           unitAmount = parseFloat(product.price.replace('€', '').replace(',', '.'));
@@ -69,11 +79,11 @@ app.post('/create-checkout-session', async (req, res) => {
         price_data: {
           currency: 'eur',
           product_data: {
-            name: product.name, // Cart.js envoie 'name', pas 'title'
+            name: product.name,
             images: [product.image],
             description: `Artisanat - ${product.category}`,
           },
-          unit_amount: Math.round(unitAmount * 100), // Conversion en centimes
+          unit_amount: Math.round(unitAmount * 100),
         },
         quantity: 1,
       };
@@ -81,7 +91,7 @@ app.post('/create-checkout-session', async (req, res) => {
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
-      customer_email: customerEmail, // On passe l'email du client à Stripe
+      customer_email: customerEmail,
       line_items: lineItems,
       mode: 'payment',
       shipping_address_collection: {
@@ -90,14 +100,12 @@ app.post('/create-checkout-session', async (req, res) => {
       phone_number_collection: {
         enabled: true,
       },
-      // Url de redirection dynamique
-      success_url: `${req.headers.origin || clientURL}/?page=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${req.headers.origin || clientURL}/?page=galerie`,
+      // On utilise notre returnUrl corrigée
+      success_url: `${returnUrl}/?page=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${returnUrl}/?page=galerie`,
     });
 
     console.log("✅ Session Stripe créée:", session.id);
-    
-    // ✅ FIX : Cart.js attend une propriété { url: ... } pour faire la redirection
     res.json({ url: session.url });
 
   } catch (error) {
