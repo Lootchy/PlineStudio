@@ -1,10 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react'; // Ajout de useRef
 import './Success.css';
 
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4242';
 const Success = () => {
   const [status, setStatus] = useState('loading');
   const [orderDetails, setOrderDetails] = useState(null);
-  const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4242';
 
   // Cette référence sert à empêcher le double appel en mode développement
   const hasCalledBackend = useRef(false);
