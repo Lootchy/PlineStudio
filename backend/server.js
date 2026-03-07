@@ -2,11 +2,17 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const { createClient } = require('@supabase/supabase-js');
+
+// Supabase admin client (service role pour écrire depuis le backend)
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
 
 const app = express();
 
-// 1. Configuration CORS (Gardée telle quelle)
-const clientURL = process.env.CLIENT_URL || 'http://localhost:3000';
+// 1. Configuration CORS
 const allowedOrigins = [
   'http://localhost:3000',
   'https://lootchy.github.io',
@@ -40,25 +46,20 @@ app.post('/create-checkout-session', async (req, res) => {
   try {
     const { items, customerEmail } = req.body;
 
-    // 1. Calcul du poids total du panier
-    // On part du principe que item.weight est en grammes
     const totalWeightGrams = items.reduce((sum, item) => {
-      const weight = item.weight || 500; // 500g par défaut si non renseigné
+      const weight = item.weight || 500;
       return sum + weight;
     }, 0);
-
     const totalWeightKg = totalWeightGrams / 1000;
 
-    // 2. Fonction pour calculer les frais selon la zone et le poids
-    // Tu peux modifier les prix ici
     const calculateShipping = (zone, method, weight) => {
       if (zone === 'FR') {
-        if (method === 'standard') return weight <= 2 ? 600 : 1200; // 6€ si < 2kg, sinon 12€
-        if (method === 'express') return weight <= 2 ? 1500 : 2500; // 15€ vs 25€
+        if (method === 'standard') return weight <= 2 ? 600 : 1200;
+        if (method === 'express')  return weight <= 2 ? 1500 : 2500;
       }
-      if (zone === 'CH') { // Suisse
-        if (method === 'standard') return weight <= 2 ? 1800 : 3000; // 18€ vs 30€
-        if (method === 'express') return weight <= 2 ? 3500 : 5000; // 35€ vs 50€
+      if (zone === 'CH') {
+        if (method === 'standard') return weight <= 2 ? 1800 : 3000;
+        if (method === 'express')  return weight <= 2 ? 3500 : 5000;
       }
       return 2000;
     };
@@ -67,8 +68,12 @@ app.post('/create-checkout-session', async (req, res) => {
       const unitAmount = Math.round(parseFloat(item.price.toString().replace('€', '').replace(',', '.')) * 100);
       return {
         price_data: {
-          currency: 'eur',
-          product_data: { name: item.name, images: item.image ? [item.image] : [] },
+          currency: 'chf',
+          product_data: {
+            name: item.name,
+            images: item.image ? [item.image] : [],
+            metadata: { supabase_id: item.id ? String(item.id) : '' }
+          },
           unit_amount: unitAmount,
         },
         quantity: 1,
@@ -76,28 +81,21 @@ app.post('/create-checkout-session', async (req, res) => {
     });
 
     const origin = req.headers.origin;
-    const returnUrl = origin.includes('github.io') ? 'https://lootchy.github.io/PlineStudio' : 'http://localhost:3000';
+    const returnUrl = origin && origin.includes('github.io')
+      ? 'https://lootchy.github.io/PlineStudio'
+      : 'http://localhost:3000';
 
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      payment_method_types: ['card', 'paypal'],
       customer_email: customerEmail,
       line_items: line_items,
       mode: 'payment',
-      
-      // On autorise France et Suisse
-      shipping_address_collection: {
-        allowed_countries: ['FR', 'CH'], 
-      },
-
-      // DYNAMIQUE : Les tarifs sont injectés selon le poids calculé au-dessus
+      shipping_address_collection: { allowed_countries: ['FR', 'CH', 'BE', 'DE', 'IT', 'ES', 'NL', 'AT', 'LU'] },
       shipping_options: [
         {
           shipping_rate_data: {
             type: 'fixed_amount',
-            fixed_amount: {
-              amount: calculateShipping('FR', 'standard', totalWeightKg),
-              currency: 'eur',
-            },
+            fixed_amount: { amount: calculateShipping('FR', 'standard', totalWeightKg), currency: 'chf' },
             display_name: 'Standard France (Colissimo)',
             delivery_estimate: { minimum: { unit: 'business_day', value: 3 }, maximum: { unit: 'business_day', value: 5 } },
           },
@@ -105,10 +103,7 @@ app.post('/create-checkout-session', async (req, res) => {
         {
           shipping_rate_data: {
             type: 'fixed_amount',
-            fixed_amount: {
-              amount: calculateShipping('FR', 'express', totalWeightKg),
-              currency: 'eur',
-            },
+            fixed_amount: { amount: calculateShipping('FR', 'express', totalWeightKg), currency: 'chf' },
             display_name: 'Express France (Chronopost)',
             delivery_estimate: { minimum: { unit: 'business_day', value: 1 }, maximum: { unit: 'business_day', value: 2 } },
           },
@@ -116,18 +111,22 @@ app.post('/create-checkout-session', async (req, res) => {
         {
           shipping_rate_data: {
             type: 'fixed_amount',
-            fixed_amount: {
-              amount: calculateShipping('CH', 'standard', totalWeightKg),
-              currency: 'eur',
-            },
-            display_name: 'Standard Suisse',
+            fixed_amount: { amount: calculateShipping('CH', 'standard', totalWeightKg), currency: 'chf' },
+            display_name: 'Suisse (La Poste Suisse)',
+            delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 4 } },
+          },
+        },
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: { amount: calculateShipping('FR', 'standard', totalWeightKg), currency: 'chf' },
+            display_name: 'Union Européenne (Mondial Relay)',
             delivery_estimate: { minimum: { unit: 'business_day', value: 5 }, maximum: { unit: 'business_day', value: 8 } },
           },
         },
       ],
-
       success_url: `${returnUrl}/?page=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${returnUrl}/?page=galerie`,
+      cancel_url:  `${returnUrl}/?page=galerie`,
     });
 
     res.json({ url: session.url });
@@ -140,25 +139,77 @@ app.post('/create-checkout-session', async (req, res) => {
 
 // ============================================
 // ROUTE 2 : RÉCUPÉRER LES DÉTAILS APRÈS PAIEMENT
+//           + Déplacer automatiquement l'œuvre en portfolio
+//           + Envoyer la newsletter
 // ============================================
 app.get('/payment-status/:sessionId', async (req, res) => {
   try {
     const sessionId = req.params.sessionId;
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
-    const lineItems = await stripe.checkout.sessions.listLineItems(sessionId);
+    const session   = await stripe.checkout.sessions.retrieve(sessionId);
+    const lineItems = await stripe.checkout.sessions.listLineItems(sessionId, {
+      expand: ['data.price.product']
+    });
+
+    // ─── Déplacer les œuvres vendues en portfolio ──────────────────────────────
+    for (const item of lineItems.data) {
+      const product = item.price?.product;
+      const supabaseId = product?.metadata?.supabase_id;
+      if (supabaseId) {
+        const { error } = await supabase
+          .from('products')
+          .update({ section: 'portfolio', forSale: false })
+          .eq('id', supabaseId);
+        if (error) {
+          console.error(`❌ Erreur mise à jour produit ${supabaseId}:`, error.message);
+        } else {
+          console.log(`✅ Produit ${supabaseId} déplacé en portfolio`);
+        }
+      }
+    }
+
+    // ─── Envoyer la newsletter si nouveaux abonnés ─────────────────────────────
+    // (La newsletter est gérée côté frontend/supabase - voir AdminPanel)
 
     res.json({
       status: session.payment_status,
       customerEmail: session.customer_details.email,
-      customerName: session.customer_details.name,
-      amount: session.amount_total / 100,
-      // Récupération de l'adresse de livraison saisie par le client
-      address: session.shipping_details?.address || session.customer_details?.address,
-      phone: session.customer_details?.phone,
-      products: lineItems.data
+      customerName:  session.customer_details.name,
+      amount:        session.amount_total / 100,
+      address:       session.shipping_details?.address || session.customer_details?.address,
+      phone:         session.customer_details?.phone,
+      products:      lineItems.data
     });
+
   } catch (error) {
     console.error('Erreur lors de la récupération du statut:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ============================================
+// ROUTE 3 : ENVOYER LA NEWSLETTER (appelée depuis AdminPanel)
+// ============================================
+app.post('/send-newsletter', async (req, res) => {
+  try {
+    const { subject, html_content } = req.body;
+
+    // Récupérer tous les abonnés
+    const { data: subscribers, error } = await supabase
+      .from('newsletter')
+      .select('email');
+
+    if (error) throw error;
+
+    // On retourne juste la liste des emails – l'envoi réel via EmailJS se fait depuis l'AdminPanel
+    // (car EmailJS n'a pas de SDK Node officiel compatible avec les templates)
+    res.json({ 
+      success: true, 
+      count: subscribers.length, 
+      emails: subscribers.map(s => s.email)
+    });
+
+  } catch (error) {
+    console.error('Erreur newsletter:', error);
     res.status(500).json({ error: error.message });
   }
 });

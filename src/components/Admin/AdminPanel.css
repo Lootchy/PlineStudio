@@ -419,3 +419,16 @@
     margin: 10px;
   }
 }
+.btn-newsletter {
+  background: linear-gradient(135deg, #3a7bd5 0%, #7db5f0 100%);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+.btn-newsletter:hover { opacity: 0.85; }

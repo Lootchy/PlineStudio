@@ -6,60 +6,26 @@ const APropos = () => {
     <div className="apropos">
       <div className="container">
         <h1 className="section-title">À Propos</h1>
-        <p className="section-subtitle">L'histoire de notre atelier</p>
+        <p className="section-subtitle">L'histoire de l'atelier</p>
 
         <div className="apropos-content">
           <div className="apropos-text">
             <div className="text-section">
-              <h3>Ma Passion</h3>
               <p>
-                Bienvenue dans mon atelier d'art où chaque pièce raconte une histoire. 
-                Depuis plus de 10 ans, nous créons des objets en argile et des peintures 
-                qui célèbrent la beauté de l'artisanat fait main.
+                Bienvenue dans mon atelier d'art, un espace où chaque toile raconte une histoire et une émotion.
               </p>
-            </div>
-            
-            <div className="text-section">
-              <h3>Ma Démarche</h3>
-              <p>
-                Chaque création est unique, façonnée avec soin et attention aux détails. 
-                J'utilise des matériaux de qualité et des techniques traditionnelles 
-                pour donner vie à des pièces authentiques et intemporelles.
+              <p style={{ marginTop: '16px' }}>
+                Je peins depuis plus de dix ans des sujets qui me tiennent profondément à cœur et qui partagent un fil conducteur commun : notre planète, la Terre.
               </p>
-            </div>
-
-            <div className="text-section">
-              <h3>Mes Valeurs</h3>
-              <ul className="values-list">
-                <li>
-                  <span className="value-icon">✨</span>
-                  <div>
-                    <strong>Authenticité</strong>
-                    <p>Chaque pièce est unique</p>
-                  </div>
-                </li>
-                <li>
-                  <span className="value-icon">🌿</span>
-                  <div>
-                    <strong>Durabilité</strong>
-                    <p>Matériaux respectueux</p>
-                  </div>
-                </li>
-                <li>
-                  <span className="value-icon">💚</span>
-                  <div>
-                    <strong>Passion</strong>
-                    <p>Créé avec amour</p>
-                  </div>
-                </li>
-                <li>
-                  <span className="value-icon">🎨</span>
-                  <div>
-                    <strong>Créativité</strong>
-                    <p>Innovation et tradition</p>
-                  </div>
-                </li>
-              </ul>
+              <p style={{ marginTop: '16px' }}>
+                Mon travail s'inspire de l'environnement au sens large, avec une attention particulière portée à la biodiversité et à la géologie, véritables sources de formes, de textures et de mouvements. Ces thématiques traversent l'ensemble de mes créations et se déclinent à travers différentes techniques, gestes picturaux et matières.
+              </p>
+              <p style={{ marginTop: '16px' }}>
+                À travers chaque peinture, j'explore les contrastes, la matière et le rythme du geste afin de retranscrire la force, la beauté et la complexité du monde naturel. Chaque œuvre est pensée comme une invitation à la contemplation et à la réflexion sur notre lien à la planète.
+              </p>
+              <p style={{ marginTop: '16px' }}>
+                Chaque création est unique, peinte avec soin et attention aux détails. J'utilise des matériaux de qualité et des techniques traditionnelles pour donner vie à des pièces authentiques et intemporelles.
+              </p>
             </div>
           </div>
 
@@ -67,11 +33,11 @@ const APropos = () => {
             <div className="image-placeholder main-image"></div>
             <div className="stats-grid">
               <div className="stat-card">
-                <h4>3+</h4>
+                <h4>+10</h4>
                 <p>Années d'expérience</p>
               </div>
               <div className="stat-card">
-                <h4>500+</h4>
+                <h4>50+</h4>
                 <p>Créations uniques</p>
               </div>
             </div>

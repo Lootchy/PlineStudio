@@ -9,7 +9,6 @@ import Galerie from './components/Galerie';
 import Contact from './components/Contact';
 import APropos from './components/APropos';
 import Footer from './components/Footer';
-import MouseTrail from './components/MouseTrail';
 import Success from './components/Success';
 import AdminLogin from './components/Admin/AdminLogin';
 import AdminPanel from './components/Admin/AdminPanel';
@@ -53,14 +52,14 @@ function App() {
   // 3. GESTION DES TITRES
   useEffect(() => {
     const titles = {
-      accueil: 'Atelier d\'Art - Créations Artisanales',
-      galerie: 'Galerie - Atelier d\'Art',
-      apropos: 'À Propos - Atelier d\'Art',
-      contact: 'Contact - Atelier d\'Art',
-      success: 'Paiement réussi - Atelier d\'Art',
-      admin: 'Administration - Atelier d\'Art'
+      accueil: 'Pline-studio - Peintures',
+      galerie: 'Galerie - Pline-studio',
+      apropos: 'À Propos - Pline-studio',
+      contact: 'Contact - Pline-studio',
+      success: 'Paiement réussi - Pline-studio',
+      admin: 'Administration - Pline-studio'
     };
-    document.title = titles[currentPage] || 'Atelier d\'Art';
+    document.title = titles[currentPage] || 'Pline-studio';
   }, [currentPage]);
 
   // 4. AFFICHAGE DES PAGES
@@ -95,9 +94,6 @@ function App() {
 
   return (
     <div className="App">
-      {/* On cache le MouseTrail sur l'admin pour éviter les bugs visuels sur les formulaires */}
-      {currentPage !== 'admin' && <MouseTrail />}
-      
       {currentPage !== 'success' && currentPage !== 'admin' && (
         <Navbar currentPage={currentPage} setCurrentPage={setCurrentPage} />
       )}

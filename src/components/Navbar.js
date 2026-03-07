@@ -21,7 +21,7 @@ const Navbar = ({ currentPage, setCurrentPage }) => {
     <nav className="navbar">
       <div className="nav-container">
         <div className="nav-logo" onClick={() => handleNavClick('accueil')}>
-          <h1>Atelier d'Art</h1>
+          <h1>Pline-studio</h1>
         </div>
         
         <button 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
+import emailjs from '@emailjs/browser';
 import './AdminPanel.css';
 
 const AdminPanel = ({ onLogout }) => {
@@ -11,6 +12,13 @@ const AdminPanel = ({ onLogout }) => {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [imageFile, setImageFile] = useState(null);
+
+  // Newsletter
+  const [showNewsletter, setShowNewsletter] = useState(false);
+  const [newsletterSubject, setNewsletterSubject] = useState('');
+  const [newsletterBody, setNewsletterBody] = useState('');
+  const [newsletterStatus, setNewsletterStatus] = useState('');
+  const [subscriberCount, setSubscriberCount] = useState(0);
 
   // Formulaire avec le champ WEIGHT
   const [formData, setFormData] = useState({
@@ -26,7 +34,63 @@ const AdminPanel = ({ onLogout }) => {
 
   useEffect(() => {
     loadProducts();
+    loadSubscriberCount();
   }, []);
+
+  const loadSubscriberCount = async () => {
+    try {
+      const { count } = await supabase
+        .from('newsletter')
+        .select('*', { count: 'exact', head: true });
+      setSubscriberCount(count || 0);
+    } catch (e) { console.error(e); }
+  };
+
+  const handleSendNewsletter = async () => {
+    if (!newsletterSubject || !newsletterBody) {
+      alert('Merci de remplir le sujet et le message.');
+      return;
+    }
+    setNewsletterStatus('sending');
+    try {
+      const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4242';
+      const res = await fetch(`${API_URL}/send-newsletter`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject: newsletterSubject, html_content: newsletterBody })
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error('Erreur serveur');
+
+      // Envoyer via EmailJS à chaque abonné
+      const SERVICE_ID = 'service_kfnavho';
+      const TEMPLATE_ID = 'template_i3869up';
+      const PUBLIC_KEY  = 'jfqgj4uQ-XdvWp_JP';
+
+      let sent = 0;
+      for (const email of data.emails) {
+        await emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+          subject: newsletterSubject,
+          title: 'Nouvelle œuvre disponible - Pline-studio',
+          html_content: newsletterBody,
+          to_email: email
+        }, PUBLIC_KEY);
+        sent++;
+      }
+
+      alert(`✅ Newsletter envoyée à ${sent} abonné(s) !`);
+      setNewsletterStatus('ok');
+      setNewsletterSubject('');
+      setNewsletterBody('');
+      setShowNewsletter(false);
+    } catch (err) {
+      console.error(err);
+      setNewsletterStatus('error');
+      alert('Erreur lors de l\'envoi : ' + err.message);
+    } finally {
+      setNewsletterStatus('');
+    }
+  };
 
   const loadProducts = async () => {
     setLoading(true);
@@ -201,6 +265,9 @@ const AdminPanel = ({ onLogout }) => {
             ➕ Ajouter un produit
           </button>
           <button onClick={onLogout} className="btn-secondary">Déconnexion</button>
+          <button onClick={() => setShowNewsletter(true)} className="btn-newsletter">
+            📧 Newsletter ({subscriberCount} abonnés)
+          </button>
         </div>
       </header>
 
@@ -403,6 +470,54 @@ const AdminPanel = ({ onLogout }) => {
           </>
         )}
       </div>
+
+      {/* ─── Modal Newsletter ────────────────────────────────────────── */}
+      {showNewsletter && (
+        <div className="modal-overlay">
+          <div className="admin-modal">
+            <h2>📧 Envoyer une newsletter</h2>
+            <p style={{ color: '#888', fontSize: '13px', marginBottom: '20px' }}>
+              {subscriberCount} abonné(s) recevront ce message.
+            </p>
+            <div className="form-group">
+              <label>Sujet *</label>
+              <input
+                type="text"
+                value={newsletterSubject}
+                onChange={e => setNewsletterSubject(e.target.value)}
+                placeholder="Ex: 🎨 Nouvelle peinture disponible !"
+              />
+            </div>
+            <div className="form-group" style={{ marginTop: '14px' }}>
+              <label>Message (HTML autorisé) *</label>
+              <textarea
+                rows="8"
+                value={newsletterBody}
+                onChange={e => setNewsletterBody(e.target.value)}
+                placeholder="Bonjour,&#10;&#10;Une nouvelle œuvre vient d'être mise en vente sur Pline-studio...&#10;&#10;[Ajoutez un lien vers votre site]"
+              ></textarea>
+            </div>
+            <div className="form-actions" style={{ marginTop: '20px' }}>
+              <button
+                type="button"
+                onClick={() => setShowNewsletter(false)}
+                className="btn-secondary"
+                disabled={newsletterStatus === 'sending'}
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={handleSendNewsletter}
+                disabled={newsletterStatus === 'sending'}
+              >
+                {newsletterStatus === 'sending' ? '⏳ Envoi...' : '🚀 Envoyer à tous'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -549,3 +549,160 @@
   }
 }
 
+
+/* ─── Overlay détail œuvre ───────────────────────────────────────── */
+.oeuvre-detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeInOverlay 0.25s ease;
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.oeuvre-detail-modal {
+  background: #fdfbf7;
+  border-radius: 16px;
+  max-width: 860px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  padding: 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  animation: slideUpModal 0.3s ease;
+}
+
+@keyframes slideUpModal {
+  from { transform: translateY(30px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.oeuvre-detail-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #888;
+  transition: color 0.2s;
+}
+.oeuvre-detail-close:hover { color: #3a3a3a; }
+
+.oeuvre-detail-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.oeuvre-detail-image img {
+  width: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+  max-height: 460px;
+  display: block;
+}
+
+.oeuvre-detail-info h2 {
+  font-size: 32px;
+  font-family: 'Cormorant Garamond', serif;
+  color: #3a3a3a;
+  margin-bottom: 8px;
+}
+
+.oeuvre-detail-year {
+  font-size: 14px;
+  color: #8a8a8a;
+  margin-bottom: 20px;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.oeuvre-detail-description h4 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #aaa;
+  margin-bottom: 10px;
+}
+
+.oeuvre-detail-description p {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #555;
+  white-space: pre-wrap;
+}
+
+.oeuvre-detail-price {
+  font-size: 26px;
+  font-family: 'Cormorant Garamond', serif;
+  color: #d4af37;
+  margin-top: 20px;
+  font-weight: 500;
+}
+
+.oeuvre-detail-badge {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-family: 'Montserrat', sans-serif;
+}
+.badge-vente    { background: #d4af3720; color: #b8902a; }
+.badge-portfolio { background: #3a3a3a10; color: #666; }
+
+/* Hover overlay sur les cartes */
+.card-image { position: relative; overflow: hidden; }
+.card-hover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(212, 175, 55, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.card-hover-overlay span {
+  background: rgba(255,255,255,0.9);
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: #3a3a3a;
+}
+.gallery-card:hover .card-hover-overlay { opacity: 1; }
+
+/* Modal upload portfolio */
+.upload-modal { max-width: 520px; }
+.upload-modal h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  color: #3a3a3a;
+}
+.upload-modal label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #888;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .oeuvre-detail-content { grid-template-columns: 1fr; }
+  .oeuvre-detail-modal { padding: 24px; }
+}

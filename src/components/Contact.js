@@ -79,7 +79,7 @@ const Contact = () => {
             
             <div className="info-item">
               <span className="icon">📍</span>
-              <span>Genève, Suisse</span>
+              <span>Lausanne, Suisse</span>
             </div>
 
             <div className="social-links">
