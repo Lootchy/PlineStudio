@@ -5,7 +5,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const app = express();
 
-// 1. Configuration CORS
+// 1. Configuration CORS (Gardée telle quelle)
 const clientURL = process.env.CLIENT_URL || 'http://localhost:3000';
 const allowedOrigins = [
   'http://localhost:3000',
@@ -28,9 +28,7 @@ app.use(cors({
 
 app.use(express.json());
 
-// ============================================
 // ROUTE DE DEBUG
-// ============================================
 app.get('/', (req, res) => {
   res.send('Serveur Stripe Pline Studio est EN LIGNE 🟢');
 });
@@ -40,76 +38,102 @@ app.get('/', (req, res) => {
 // ============================================
 app.post('/create-checkout-session', async (req, res) => {
   try {
-    console.log("🛒 Réception demande paiement. Body:", req.body);
-
     const { items, customerEmail } = req.body;
 
-    // --- SÉCURITÉ ANTI-CRASH ---
-    if (!items) {
-      console.error("❌ Erreur: 'items' manquant");
-      return res.status(400).json({ error: "Panier introuvable" });
-    }
-    if (!Array.isArray(items) || items.length === 0) {
-      console.error("❌ Erreur: Panier vide");
-      return res.status(400).json({ error: "Le panier est vide" });
-    }
-    // ---------------------------
+    // 1. Calcul du poids total du panier
+    // On part du principe que item.weight est en grammes
+    const totalWeightGrams = items.reduce((sum, item) => {
+      const weight = item.weight || 500; // 500g par défaut si non renseigné
+      return sum + weight;
+    }, 0);
 
-    // ✅ FIX URL DE RETOUR (C'est ici qu'on répare le 404)
-    // On récupère l'origine (ex: https://lootchy.github.io)
-    let returnUrl = req.headers.origin || clientURL;
-    
-    // Si on est sur GitHub Pages, on doit ajouter le nom du projet '/PlineStudio'
-    // sinon ça renvoie à la racine qui n'existe pas.
-    if (returnUrl.includes('github.io') && !returnUrl.includes('PlineStudio')) {
-      returnUrl += '/PlineStudio';
-    }
+    const totalWeightKg = totalWeightGrams / 1000;
 
-    console.log("🔗 URL de retour calculée :", returnUrl);
-
-    const lineItems = items.map((product) => {
-      let unitAmount = 0;
-      if (typeof product.price === 'string') {
-          unitAmount = parseFloat(product.price.replace('€', '').replace(',', '.'));
-      } else {
-          unitAmount = product.price;
+    // 2. Fonction pour calculer les frais selon la zone et le poids
+    // Tu peux modifier les prix ici
+    const calculateShipping = (zone, method, weight) => {
+      if (zone === 'FR') {
+        if (method === 'standard') return weight <= 2 ? 600 : 1200; // 6€ si < 2kg, sinon 12€
+        if (method === 'express') return weight <= 2 ? 1500 : 2500; // 15€ vs 25€
       }
+      if (zone === 'CH') { // Suisse
+        if (method === 'standard') return weight <= 2 ? 1800 : 3000; // 18€ vs 30€
+        if (method === 'express') return weight <= 2 ? 3500 : 5000; // 35€ vs 50€
+      }
+      return 2000;
+    };
 
+    const line_items = items.map(item => {
+      const unitAmount = Math.round(parseFloat(item.price.toString().replace('€', '').replace(',', '.')) * 100);
       return {
         price_data: {
           currency: 'eur',
-          product_data: {
-            name: product.name,
-            images: [product.image],
-            description: `Artisanat - ${product.category}`,
-          },
-          unit_amount: Math.round(unitAmount * 100),
+          product_data: { name: item.name, images: item.image ? [item.image] : [] },
+          unit_amount: unitAmount,
         },
         quantity: 1,
       };
     });
 
+    const origin = req.headers.origin;
+    const returnUrl = origin.includes('github.io') ? 'https://lootchy.github.io/PlineStudio' : 'http://localhost:3000';
+
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       customer_email: customerEmail,
-      line_items: lineItems,
+      line_items: line_items,
       mode: 'payment',
+      
+      // On autorise France et Suisse
       shipping_address_collection: {
-        allowed_countries: ['FR', 'BE', 'CH', 'LU'],
+        allowed_countries: ['FR', 'CH'], 
       },
-      phone_number_collection: {
-        enabled: true,
-      },
-      // On utilise notre returnUrl corrigée
+
+      // DYNAMIQUE : Les tarifs sont injectés selon le poids calculé au-dessus
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: {
+              amount: calculateShipping('FR', 'standard', totalWeightKg),
+              currency: 'eur',
+            },
+            display_name: 'Standard France (Colissimo)',
+            delivery_estimate: { minimum: { unit: 'business_day', value: 3 }, maximum: { unit: 'business_day', value: 5 } },
+          },
+        },
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: {
+              amount: calculateShipping('FR', 'express', totalWeightKg),
+              currency: 'eur',
+            },
+            display_name: 'Express France (Chronopost)',
+            delivery_estimate: { minimum: { unit: 'business_day', value: 1 }, maximum: { unit: 'business_day', value: 2 } },
+          },
+        },
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: {
+              amount: calculateShipping('CH', 'standard', totalWeightKg),
+              currency: 'eur',
+            },
+            display_name: 'Standard Suisse',
+            delivery_estimate: { minimum: { unit: 'business_day', value: 5 }, maximum: { unit: 'business_day', value: 8 } },
+          },
+        },
+      ],
+
       success_url: `${returnUrl}/?page=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${returnUrl}/?page=galerie`,
     });
 
-    console.log("✅ Session Stripe créée:", session.id);
     res.json({ url: session.url });
 
   } catch (error) {
-    console.error('🔥 Erreur CRITIQUE Stripe:', error);
+    console.error('🔥 Erreur Stripe:', error);
     res.status(500).json({ error: error.message });
   }
 });
@@ -128,17 +152,16 @@ app.get('/payment-status/:sessionId', async (req, res) => {
       customerEmail: session.customer_details.email,
       customerName: session.customer_details.name,
       amount: session.amount_total / 100,
+      // Récupération de l'adresse de livraison saisie par le client
       address: session.shipping_details?.address || session.customer_details?.address,
       phone: session.customer_details?.phone,
       products: lineItems.data
     });
   } catch (error) {
-    console.error('Erreur récupération session:', error);
-    res.status(500).json({ error: 'Erreur récupération session' });
+    console.error('Erreur lors de la récupération du statut:', error);
+    res.status(500).json({ error: error.message });
   }
 });
 
 const PORT = process.env.PORT || 4242;
-app.listen(PORT, () => {
-  console.log(`🚀 Serveur backend (Stripe only) sur le port ${PORT}`);
-});
+app.listen(PORT, () => console.log(`🚀 Serveur lancé sur le port ${PORT}`));
