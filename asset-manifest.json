@@ -1,13 +1,15 @@
 {
   "files": {
-    "main.css": "/PlineStudio/static/css/main.5b6b9740.css",
-    "main.js": "/PlineStudio/static/js/main.3bd9be23.js",
+    "main.css": "/PlineStudio/static/css/main.c28dde03.css",
+    "main.js": "/PlineStudio/static/js/main.b7ceae69.js",
+    "static/media/accueil_tableau.jpeg": "/PlineStudio/static/media/accueil_tableau.39654acc2af8f8cf62d2.jpeg",
+    "static/media/accueil.jpeg": "/PlineStudio/static/media/accueil.ea24384e1617b896715d.jpeg",
     "index.html": "/PlineStudio/index.html",
-    "main.5b6b9740.css.map": "/PlineStudio/static/css/main.5b6b9740.css.map",
-    "main.3bd9be23.js.map": "/PlineStudio/static/js/main.3bd9be23.js.map"
+    "main.c28dde03.css.map": "/PlineStudio/static/css/main.c28dde03.css.map",
+    "main.b7ceae69.js.map": "/PlineStudio/static/js/main.b7ceae69.js.map"
   },
   "entrypoints": [
-    "static/css/main.5b6b9740.css",
-    "static/js/main.3bd9be23.js"
+    "static/css/main.c28dde03.css",
+    "static/js/main.b7ceae69.js"
   ]
 }
