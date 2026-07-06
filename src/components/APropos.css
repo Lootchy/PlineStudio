@@ -87,6 +87,10 @@
 
 .main-image {
   height: 400px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
 .stats-grid {
@@ -137,9 +141,6 @@
     font-size: 26px;
   }
 
-  .main-image {
-    height: 300px;
-  }
 
   .values-list li {
     padding: 15px;

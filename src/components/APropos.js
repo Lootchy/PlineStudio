@@ -1,6 +1,6 @@
 import React from 'react';
 import './APropos.css';
-
+import monImage from '../assets/accueil.jpeg';
 const APropos = () => {
   return (
     <div className="apropos">
@@ -30,7 +30,7 @@ const APropos = () => {
           </div>
 
           <div className="apropos-visuals">
-            <div className="image-placeholder main-image"></div>
+            <img src={monImage} alt="Atelier de peinture" className="main-image" />
             <div className="stats-grid">
               <div className="stat-card">
                 <h4>+10</h4>

@@ -1,5 +1,6 @@
 import React from 'react';
 import './Accueil.css';
+import monImage from '../assets/accueil_tableau.jpeg';
 
 const Accueil = ({ setCurrentPage }) => {
   return (
@@ -7,7 +8,7 @@ const Accueil = ({ setCurrentPage }) => {
       <section className="hero">
         <div className="hero-content">
           <h1 className="hero-title">Créations Artisanales</h1>
-          <p className="hero-subtitle">Objets en argile & Peintures uniques</p>
+          <p className="hero-subtitle">Peintures uniques</p>
           <div className="hero-buttons">
             <button 
               className="btn-primary"
@@ -26,27 +27,9 @@ const Accueil = ({ setCurrentPage }) => {
         <div className="container">
           <h2 className="section-title">Collections Vedettes</h2>
           <p className="section-subtitle">Découvrez nos dernières créations</p>
-          
-          <div className="featured-grid">
-            <div className="featured-card">
-              <div className="featured-image argile"></div>
-              <div className="featured-content">
-                <h3>Objets en Argile</h3>
-                <p>Pièces uniques façonnées à la main avec passion et savoir-faire</p>
-                <button 
-                  className="btn-secondary"
-                  onClick={() => {
-                    setCurrentPage('galerie');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                >
-                  Voir la collection
-                </button>
-              </div>
-            </div>
             
             <div className="featured-card">
-              <div className="featured-image peinture"></div>
+              <img src={monImage} className="featured-image peinture" alt="Peinture"/>
               <div className="featured-content">
                 <h3>Peintures</h3>
                 <p>Œuvres originales aux couleurs douces et harmonieuses</p>
@@ -62,7 +45,6 @@ const Accueil = ({ setCurrentPage }) => {
               </div>
             </div>
           </div>
-        </div>
       </section>
 
       <section className="about-preview">

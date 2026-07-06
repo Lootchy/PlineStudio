@@ -77,11 +77,6 @@
   background: linear-gradient(to bottom, transparent 0%, rgba(255, 255, 255, 0.5) 100%);
 }
 
-.featured-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 40px;
-}
 
 .featured-card {
   background: white;
@@ -89,6 +84,9 @@
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
   transition: all 0.4s ease;
+  max-width: 500px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .featured-card:hover {
@@ -100,14 +98,13 @@
   height: 300px;
   background: linear-gradient(135deg, #e8dcc4 0%, #d4c4a8 100%);
   transition: all 0.4s ease;
+  object-fit: cover;
+  width: 100%;
+  display: block;
 }
 
 .featured-card:hover .featured-image {
   transform: scale(1.05);
-}
-
-.featured-image.argile {
-  background: linear-gradient(135deg, #d4c4a8 0%, #c4b49a 100%);
 }
 
 .featured-image.peinture {
