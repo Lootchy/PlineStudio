@@ -18,8 +18,13 @@ const Success = () => {
       fetch(`${API_URL}/payment-status/${sessionId}`)
         .then(res => res.json())
         .then(data => {
+          // Pas de mail ni de message de succès si Stripe ne confirme pas le paiement
+          if (data.status !== 'paid') {
+            setStatus('error');
+            return;
+          }
           setStatus('success');
-          
+
           // --- PRÉPARATION DES DONNÉES HTML ---
           
           // A. On formate l'adresse proprement (sauts de ligne HTML <br>)
@@ -37,7 +42,7 @@ const Success = () => {
           ).join('');
 
           // --- CONFIGURATION EMAILJS ---
-          const SERVICE_ID = 'service_kfnavho';       // Ton Service ID
+          const SERVICE_ID = 'service_dbld4x9';       // Ton Service ID
           const PUBLIC_KEY = 'jfqgj4uQ-XdvWp_JP';    // Ta Clé Publique
           
           const TEMPLATE_CLIENT_ID = 'template_f2cbd3y'; // ID du template pour le CLIENT
@@ -64,7 +69,7 @@ const Success = () => {
           // On construit le HTML ici pour qu'il rentre dans le template générique
           const adminContentHTML = `
             <div style="background: #fff3cd; padding: 10px; text-align: center; margin-bottom: 20px;">
-                <strong>💰 Montant payé : ${data.amount}€</strong>
+                <strong>💰 Montant payé : ${data.amount} CHF</strong>
             </div>
             <p><strong>Client :</strong> ${data.customerName} (<a href="mailto:${data.customerEmail}">${data.customerEmail}</a>)</p>
             <p><strong>Téléphone :</strong> ${data.phone || 'Non renseigné'}</p>
@@ -77,7 +82,7 @@ const Success = () => {
           `;
 
           const paramsAdmin = {
-            subject: `💰 Nouvelle commande : ${data.amount}€`, // Sujet du mail
+            subject: `💰 Nouvelle commande : ${data.amount} CHF`, // Sujet du mail
             title: 'Action requise : Préparation Commande',     // Titre dans le mail
             html_content: adminContentHTML,                     // Tout le détail ci-dessus
             to_email: 'plinestudio25@gmail.com'                 // Ton email

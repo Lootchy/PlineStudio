@@ -24,7 +24,7 @@ const OeuvreDetail = ({ item, onClose }) => {
             )}
             {item.forSale && item.price && (
               <p className="oeuvre-detail-price">
-                {item.price}{item.price.toString().includes('€') ? '' : ' €'}
+                {String(item.price).replace('€', '').trim()} CHF
               </p>
             )}
             <span className={`oeuvre-detail-badge ${item.forSale ? 'badge-vente' : 'badge-portfolio'}`}>
@@ -237,7 +237,7 @@ const Galerie = () => {
                   <h3>{item.name}</h3>
                   {item.forSale ? (
                     <>
-                      <p className="price">{item.price}{item.price && item.price.toString().includes('€') ? '' : ' €'}</p>
+                      <p className="price">{String(item.price).replace('€', '').trim()} CHF</p>
                       <button
                         className="btn-primary btn-small"
                         onClick={e => { e.stopPropagation(); addToCart(item); }}

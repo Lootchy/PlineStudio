@@ -27,7 +27,7 @@ const Contact = () => {
     setStatus('sending');
 
     // 👇 TES CLÉS EMAILJS
-    const serviceID = 'service_kfnavho'; 
+    const serviceID = 'service_dbld4x9'; 
     const templateAdminID = 'template_i3869up'; // Ton template Universel
     const publicKey = 'jfqgj4uQ-XdvWp_JP';
 

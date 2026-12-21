@@ -46,10 +46,30 @@ app.post('/create-checkout-session', async (req, res) => {
   try {
     const { items, customerEmail } = req.body;
 
-    const totalWeightGrams = items.reduce((sum, item) => {
-      const weight = item.weight || 500;
-      return sum + weight;
-    }, 0);
+    // Le navigateur n'envoie que les ids : prix, nom, image et poids sont relus dans Supabase.
+    const ids = [...new Set((Array.isArray(items) ? items : [])
+      .map(item => item && item.id)
+      .filter(id => id !== undefined && id !== null && id !== '')
+      .map(String))];
+    if (ids.length === 0) {
+      return res.status(400).json({ error: 'Panier vide.' });
+    }
+
+    const { data: products, error: productsError } = await supabase
+      .from('products')
+      .select('id, name, price, weight, image_url, section')
+      .in('id', ids);
+    if (productsError) throw productsError;
+
+    const parsePriceCents = (price) =>
+      Math.round(parseFloat(String(price ?? '').replace(/[^\d.,]/g, '').replace(',', '.')) * 100);
+
+    if (products.length !== ids.length ||
+        products.some(p => p.section !== 'vente' || !(parsePriceCents(p.price) > 0))) {
+      return res.status(400).json({ error: "Une des œuvres du panier n'est plus disponible." });
+    }
+
+    const totalWeightGrams = products.reduce((sum, p) => sum + (p.weight || 500), 0);
     const totalWeightKg = totalWeightGrams / 1000;
 
     const calculateShipping = (zone, method, weight) => {
@@ -64,21 +84,18 @@ app.post('/create-checkout-session', async (req, res) => {
       return 2000;
     };
 
-    const line_items = items.map(item => {
-      const unitAmount = Math.round(parseFloat(item.price.toString().replace('€', '').replace(',', '.')) * 100);
-      return {
-        price_data: {
-          currency: 'chf',
-          product_data: {
-            name: item.name,
-            images: item.image ? [item.image] : [],
-            metadata: { supabase_id: item.id ? String(item.id) : '' }
-          },
-          unit_amount: unitAmount,
+    const line_items = products.map(p => ({
+      price_data: {
+        currency: 'chf',
+        product_data: {
+          name: p.name,
+          images: p.image_url ? [p.image_url] : [],
+          metadata: { supabase_id: String(p.id) }
         },
-        quantity: 1,
-      };
-    });
+        unit_amount: parsePriceCents(p.price),
+      },
+      quantity: 1,
+    }));
 
     const origin = req.headers.origin;
     const returnUrl = origin && origin.includes('github.io')
@@ -150,14 +167,14 @@ app.get('/payment-status/:sessionId', async (req, res) => {
       expand: ['data.price.product']
     });
 
-    // ─── Déplacer les œuvres vendues en portfolio ──────────────────────────────
-    for (const item of lineItems.data) {
+    // ─── Déplacer les œuvres vendues en portfolio (seulement si vraiment payé) ──
+    for (const item of (session.payment_status === 'paid' ? lineItems.data : [])) {
       const product = item.price?.product;
       const supabaseId = product?.metadata?.supabase_id;
       if (supabaseId) {
         const { error } = await supabase
           .from('products')
-          .update({ section: 'portfolio', forSale: false })
+          .update({ section: 'portfolio' })
           .eq('id', supabaseId);
         if (error) {
           console.error(`❌ Erreur mise à jour produit ${supabaseId}:`, error.message);
@@ -166,9 +183,6 @@ app.get('/payment-status/:sessionId', async (req, res) => {
         }
       }
     }
-
-    // ─── Envoyer la newsletter si nouveaux abonnés ─────────────────────────────
-    // (La newsletter est gérée côté frontend/supabase - voir AdminPanel)
 
     res.json({
       status: session.payment_status,
@@ -191,7 +205,14 @@ app.get('/payment-status/:sessionId', async (req, res) => {
 // ============================================
 app.post('/send-newsletter', async (req, res) => {
   try {
-    const { subject, html_content } = req.body;
+    // Réservé à l'admin connecté : sinon n'importe qui récupère la liste des emails.
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const { data: authData, error: authError } = token
+      ? await supabase.auth.getUser(token)
+      : { data: null, error: true };
+    if (authError || !authData?.user) {
+      return res.status(401).json({ success: false, error: 'Non autorisé' });
+    }
 
     // Récupérer tous les abonnés
     const { data: subscribers, error } = await supabase
@@ -200,11 +221,10 @@ app.post('/send-newsletter', async (req, res) => {
 
     if (error) throw error;
 
-    // On retourne juste la liste des emails – l'envoi réel via EmailJS se fait depuis l'AdminPanel
-    // (car EmailJS n'a pas de SDK Node officiel compatible avec les templates)
-    res.json({ 
-      success: true, 
-      count: subscribers.length, 
+    // Liste renvoyée uniquement à l'admin connecté ; l'envoi se fait via EmailJS dans l'AdminPanel
+    res.json({
+      success: true,
+      count: subscribers.length,
       emails: subscribers.map(s => s.email)
     });
 

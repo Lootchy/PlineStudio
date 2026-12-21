@@ -54,16 +54,20 @@ const AdminPanel = ({ onLogout }) => {
     setNewsletterStatus('sending');
     try {
       const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4242';
+      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch(`${API_URL}/send-newsletter`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token || ''}`
+        },
         body: JSON.stringify({ subject: newsletterSubject, html_content: newsletterBody })
       });
       const data = await res.json();
-      if (!data.success) throw new Error('Erreur serveur');
+      if (!data.success) throw new Error(data.error || 'Erreur serveur');
 
       // Envoyer via EmailJS à chaque abonné
-      const SERVICE_ID = 'service_kfnavho';
+      const SERVICE_ID = 'service_dbld4x9';
       const TEMPLATE_ID = 'template_i3869up';
       const PUBLIC_KEY  = 'jfqgj4uQ-XdvWp_JP';
 
@@ -289,7 +293,7 @@ const AdminPanel = ({ onLogout }) => {
                 </div>
                 
                 <div className="form-group">
-                  <label>Prix (€)</label>
+                  <label>Prix (CHF)</label>
                   <input 
                     type="number" 
                     value={formData.price} 
@@ -449,7 +453,7 @@ const AdminPanel = ({ onLogout }) => {
                       </p>
                       <div className="product-details-row">
                         <span>{p.year || 'Année non définie'}</span>
-                        <span>{p.price ? p.price + '€' : 'Prix non défini'}</span>
+                        <span>{p.price ? p.price + ' CHF' : 'Prix non défini'}</span>
                       </div>
                       <div className="weight-badge">
                         ⚖️ {p.weight ? `${p.weight}g` : 'Poids non saisi'}

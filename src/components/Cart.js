@@ -7,7 +7,7 @@ const Cart = ({ cartItems, setCartItems, onClose }) => {
   const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:4242';
 
   const total = cartItems.reduce((sum, item) => {
-    return sum + parseFloat(item.price.replace('€', '').replace(',', '.'));
+    return sum + parseFloat(String(item.price).replace('€', '').replace(',', '.'));
   }, 0);
 
   const handleCheckout = async () => {
@@ -80,7 +80,7 @@ const Cart = ({ cartItems, setCartItems, onClose }) => {
                     <div className={`item-image ${item.category}`}></div>
                     <div className="item-info">
                       <h4>{item.name}</h4>
-                      <p className="item-price">{item.price}</p>
+                      <p className="item-price">{String(item.price).replace('€', '').trim()} CHF</p>
                     </div>
                     <button 
                       className="remove-btn"
@@ -96,7 +96,7 @@ const Cart = ({ cartItems, setCartItems, onClose }) => {
               <div className="cart-footer">
                 <div className="cart-total">
                   <span>Total :</span>
-                  <span className="total-price">{total.toFixed(2)}€</span>
+                  <span className="total-price">{total.toFixed(2)} CHF</span>
                 </div>
 
                 <div className="form-group">
