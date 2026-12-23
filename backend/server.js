@@ -13,16 +13,19 @@ const supabase = createClient(
 const app = express();
 
 // 1. Configuration CORS
-const allowedOrigins = [
-  'http://localhost:3000',
-  'https://lootchy.github.io',
-  'https://lootchy.github.io/PlineStudio'
-];
+// Chaque site autorisé, et l'adresse où Stripe renvoie le client après le paiement.
+const SITES = {
+  'https://plinestudio.ch': 'https://plinestudio.ch',
+  'https://www.plinestudio.ch': 'https://plinestudio.ch',
+  'https://plinestudio-site.onrender.com': 'https://plinestudio-site.onrender.com', // pour tester avant le domaine
+  'https://lootchy.github.io': 'https://lootchy.github.io/PlineStudio', // ancienne adresse
+  'http://localhost:3000': 'http://localhost:3000',
+};
 
 app.use(cors({
   origin: function (origin, callback) {
     if (!origin) return callback(null, true);
-    if (allowedOrigins.some(url => origin.includes(url) || url.includes(origin))) {
+    if (Object.hasOwn(SITES, origin)) {
       callback(null, true);
     } else {
       console.log('🚫 CORS Bloqué pour :', origin);
@@ -267,10 +270,7 @@ app.post('/create-checkout-session', async (req, res) => {
       quantity: 1,
     }));
 
-    const origin = req.headers.origin;
-    const returnUrl = origin && origin.includes('github.io')
-      ? 'https://lootchy.github.io/PlineStudio'
-      : 'http://localhost:3000';
+    const returnUrl = SITES[req.headers.origin] || 'https://plinestudio.ch';
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card', 'paypal'],

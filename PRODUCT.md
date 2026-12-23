@@ -30,7 +30,7 @@ A real, local artist selling one-of-a-kind pieces directly. Every work is unique
 
 ## Capabilities and Constraints
 
-- Stack in place: React 19 (Create React App), state-based routing (no router), Supabase (products table, image storage, auth, newsletter), Stripe, EmailJS. Deployed on GitHub Pages (`homepage: https://Lootchy.github.io/PlineStudio`).
+- Stack in place: React 19 (Create React App), state-based routing (no router), Supabase (products table, image storage, auth, newsletter), Stripe, EmailJS. Site deployed as a Render static site at https://plinestudio.ch, payment server on Render (`plinestudio.onrender.com`).
 - Site language: French only.
 - Prices in CHF, no VAT (seller is not registered for VAT, art. 10 LTVA). Swiss law applies; legal pages (mentions légales, CGV, shipping policy) live in the footer.
 - Terminology: "œuvre", "peinture", "En vente", "Portfolio", "Panier".

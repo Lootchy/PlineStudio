@@ -1,0 +1,107 @@
+{
+  "title": "Pick a look for Pline-studio",
+  "question": "The roll picked the Stall look. Keep it, take another, or ask for three more.",
+  "options": [
+    {
+      "id": "assigned", "kind": "assigned", "label": "The stall",
+      "kicker": "THE ROLL",
+      "lineage": "a painter's market stall: striped canvas awning, trestle table, kraft price tags on string",
+      "thesis": "The paintings set out on a table under a striped awning, each with its price tag.",
+      "palette": ["#0f5a52", "#e9dfcb", "#c8a46e", "#1d2321", "#d8432a"],
+      "materials": ["striped awning canvas", "kraft card tags on string", "raw trestle wood"],
+      "viewport": "Under the navbar, a teal-and-canvas striped awning carries 'Créations Artisanales' as a painted sign; below it the live works for sale stand on one long table, each with a hanging tag (title, CHF, add to cart).",
+      "risk": "Can read as a craft fair and undersell the prices if the tags and type look improvised rather than made.",
+      "raised": [
+        {"from": "challenger-mook", "raise": "Each painting's tag hangs from the painting itself; there is no caption block under the image."},
+        {"from": "challenger-tdr", "raise": "The table runs edge to edge across the screen, not inside a narrow centred column."},
+        {"from": "challenger-multiplane", "raise": "Only the real photos of the paintings supply texture; no gradients or fake paint effects."},
+        {"from": "challenger-steprow", "raise": "The row of works is one unbroken line that scrolls sideways and never wraps into a grid."}
+      ],
+      "html": ".impeccable/decision/assigned.html"
+    },
+    {
+      "id": "model-pick", "kind": "pick", "label": "The worktable",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Pauline's own worktable: purple drop cloth, acrylic tubes, canvases taped down",
+      "thesis": "The page is Pauline's purple painting cloth, with her canvases laid on it.",
+      "palette": ["#5e4592", "#d8432a", "#ffffff", "#127a72", "#111111"],
+      "materials": ["purple drop cloth with paint splashes", "acrylic tube labels", "masking tape"],
+      "viewport": "The purple cloth fills the screen; the title sits on a red acrylic-tube label, and the works for sale lie taped at slight angles, each opening its price and cart.",
+      "risk": "The 'artist's studio' story is where most artist sites land, and the purple ground can fight the paintings' greens and blues.",
+      "html": ".impeccable/decision/pick.html"
+    },
+    {
+      "id": "challenger-glazier", "kind": "challenger", "catalogId": "craft-making-glazier-colorfield-partition",
+      "label": "Glass wall", "verdict": "competitive",
+      "lineage": "a glazier's steel-framed glass partition",
+      "thesis": "Each painting is a lit pane in a black steel window grid.",
+      "palette": ["#111111", "#eef2f0", "#1f4fa8", "#d08a2a", "#7a2230"],
+      "materials": ["black glazing bars", "seeded white glass"],
+      "viewport": "A wall of panes; each pane is one work for sale and lights up on hover.",
+      "case": "Fuses cleanly: one pane, one work, one price; but buyers don't recognise themselves in a glazier's wall, and the calm grid risks the cold look you ruled out.",
+      "risk": "Can feel cold and architectural.",
+      "hero": "https://impeccable.style/worlds/cards/craft-making-glazier-colorfield-partition-hero.webp"
+    },
+    {
+      "id": "challenger-ebru", "kind": "challenger", "catalogId": "medium-native-ebru-floated-pigment",
+      "label": "Floating pigment", "verdict": "competitive",
+      "lineage": "ebru marbling on a water bath",
+      "thesis": "Visitors stir floating paint, and each print exists only once.",
+      "palette": ["#0b4f57", "#e8e2d0", "#d8432a", "#c8a046"],
+      "materials": ["pigment on water", "sized paper"],
+      "viewport": "A pigment bath fills the first screen; stirring it reveals the works.",
+      "case": "Speaks to painters and to uniqueness, but hides the works for sale behind a toy.",
+      "risk": "Gimmick that delays the purchase.",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-ebru-floated-pigment-hero.webp"
+    },
+    {
+      "id": "challenger-mook", "kind": "challenger", "catalogId": "pop-culture-shelf-gothic-lolita-mook",
+      "label": "Fashion mook", "verdict": "declined",
+      "lineage": "Japanese fashion mook spread",
+      "palette": ["#111111", "#a0181e", "#f1e9da"],
+      "materials": ["printed lace", "tissue pattern sheet"],
+      "case": "Fuses poorly: buyers of earth-themed paintings don't recognise a gothic fashion book.",
+      "kept": "Labels live on the object itself."
+    },
+    {
+      "id": "challenger-tdr", "kind": "challenger", "catalogId": "tdr-info-noise-sleeve",
+      "label": "Info-noise sleeve", "verdict": "declined",
+      "lineage": "Designers Republic sleeves",
+      "palette": ["#000000", "#ff2a8a", "#ff7a00", "#ffffff"],
+      "materials": ["flat print", "registration marks"],
+      "case": "Fuses poorly: hostile and loud, the opposite of a warm studio.",
+      "kept": "Full-bleed commitment instead of a timid centred column."
+    },
+    {
+      "id": "challenger-multiplane", "kind": "challenger", "catalogId": "cinema-cinematography-editing-multiplane-cel-dawn",
+      "label": "Painted planes", "verdict": "declined",
+      "lineage": "multiplane cel animation",
+      "palette": ["#2f5a3a", "#8aa3b0", "#3a2a1c", "#e8a23a"],
+      "materials": ["gouache planes", "mist"],
+      "case": "Fuses poorly: parallax scenery buries the works for sale.",
+      "kept": "Real painted texture is the only texture."
+    },
+    {
+      "id": "challenger-steprow", "kind": "challenger", "catalogId": "signals-instruments-drum-machine-step-row",
+      "label": "Step row", "verdict": "declined",
+      "lineage": "80s drum machine",
+      "palette": ["#26282b", "#e5402c", "#f19a2a", "#f3d34a", "#ffffff"],
+      "materials": ["silkscreened panel", "LED"],
+      "case": "Fuses poorly: a music instrument says nothing about painting.",
+      "kept": "One unbroken row as the page's spine."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "buildPath": {"value": "code", "toggle": false},
+  "canon": true,
+  "canonCard": {
+    "kind": "canon", "label": "The usual",
+    "thesis": "A clean white art site: big painting beside the title, a row of works below.",
+    "palette": ["#ffffff", "#111111", "#b8962e"],
+    "materials": ["white page", "photo grid"],
+    "viewport": "Title and button on the left, one large painting on the right, four works in a row underneath.",
+    "risk": "Looks like every other artist site, and close to the cold look you ruled out.",
+    "html": ".impeccable/decision/canon.html"
+  },
+  "steer": true
+}

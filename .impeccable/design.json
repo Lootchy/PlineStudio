@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T12:00:00Z",
+  "title": "Design System: Pline-studio",
+  "extensions": {
+    "colorMeta": {
+      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff", "tonalRamp": ["#262626", "#3f3f3f", "#5e5e5e", "#7e7e7e", "#a0a0a0", "#c3c3c3", "#e4e4e4", "#ffffff"] },
+      "blush": { "role": "neutral", "displayName": "Blush", "canonical": "#fbf0ee", "tonalRamp": ["#2e2321", "#4d3a37", "#70544f", "#957069", "#b8938c", "#d6b9b4", "#ecd9d5", "#fbf0ee"] },
+      "sage": { "role": "neutral", "displayName": "Sage", "canonical": "#edf4ef", "tonalRamp": ["#222a24", "#38463b", "#506455", "#6b8470", "#8ea592", "#b3c5b7", "#d7e3da", "#edf4ef"] },
+      "lavender": { "role": "neutral", "displayName": "Lavender", "canonical": "#f1ecf8", "tonalRamp": ["#262230", "#3e384f", "#5a5172", "#786e95", "#9a90b5", "#bdb4d3", "#ddd5ea", "#f1ecf8"] },
+      "gold": { "role": "primary", "displayName": "House Gold", "canonical": "#d4af37", "tonalRamp": ["#33290a", "#574612", "#8a6d12", "#b8921f", "#d4af37", "#e2c770", "#efdfa9", "#f9f2dc"] },
+      "gold-hover": { "role": "primary", "displayName": "Gold Hover", "canonical": "#c49b25", "tonalRamp": ["#30260a", "#534111", "#7d6214", "#c49b25", "#d4b04a", "#e0c67d", "#eedfb4", "#f9f2e0"] },
+      "gold-soft": { "role": "primary", "displayName": "Gold Soft", "canonical": "#f5ead0", "tonalRamp": ["#2f2817", "#4d4226", "#6f5f38", "#927e4c", "#b5a06a", "#d3c294", "#e8dbb8", "#f5ead0"] },
+      "gold-text": { "role": "primary", "displayName": "Gold Text", "canonical": "#8a6d12", "tonalRamp": ["#2a2106", "#4a3a0b", "#8a6d12", "#a8861a", "#c6a131", "#d9bd68", "#eadaa3", "#f8f0d9"] },
+      "on-gold": { "role": "neutral", "displayName": "On Gold", "canonical": "#2b2418", "tonalRamp": ["#2b2418", "#463c2a", "#655740", "#857558", "#a69675", "#c5b89e", "#e2d9c8", "#f7f3ec"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#3a3a3a", "tonalRamp": ["#262626", "#3a3a3a", "#595959", "#7a7a7a", "#9c9c9c", "#bfbfbf", "#e0e0e0", "#f5f5f5"] },
+      "ink-soft": { "role": "neutral", "displayName": "Ink Soft", "canonical": "#6b6560", "tonalRamp": ["#27241f", "#403b36", "#6b6560", "#7f7974", "#a09a95", "#c2bdb9", "#e1dedb", "#f6f4f2"] },
+      "pigment-rose": { "role": "pigment", "displayName": "Rose", "canonical": "#f3d2cc", "tonalRamp": ["#33201c", "#55342e", "#7b4c44", "#a2675d", "#c58a80", "#dcb0a8", "#f3d2cc", "#fbefec"] },
+      "pigment-mint": { "role": "pigment", "displayName": "Mint", "canonical": "#d5e8dc", "tonalRamp": ["#1e2c23", "#324a3a", "#4a6a55", "#648b71", "#86ab92", "#adc9b7", "#d5e8dc", "#eff7f2"] },
+      "pigment-sky": { "role": "pigment", "displayName": "Sky", "canonical": "#d6e4f3", "tonalRamp": ["#1d2836", "#30435a", "#47607f", "#6080a2", "#84a1c2", "#adc4dd", "#d6e4f3", "#f0f5fb"] },
+      "pigment-lilac": { "role": "pigment", "displayName": "Lilac", "canonical": "#e4dbf2", "tonalRamp": ["#262034", "#3f3556", "#5b4e7b", "#7a6ba0", "#9b8ec0", "#c0b5dc", "#e4dbf2", "#f6f3fb"] },
+      "pigment-apricot": { "role": "pigment", "displayName": "Apricot", "canonical": "#f8e1c8", "tonalRamp": ["#33261a", "#55402b", "#7b5d3f", "#a27c55", "#c59d74", "#e0c09d", "#f8e1c8", "#fdf4ea"] },
+      "pigment-straw": { "role": "pigment", "displayName": "Straw", "canonical": "#ecd58a", "tonalRamp": ["#30290f", "#51451a", "#786627", "#a08a37", "#c5ad4f", "#ecd58a", "#f4e6b9", "#fbf6e3"] },
+      "pigment-petal": { "role": "pigment", "displayName": "Petal", "canonical": "#f6e9f0", "tonalRamp": ["#30222a", "#4f3a46", "#725566", "#977388", "#b996aa", "#d8bdcc", "#ecd8e3", "#f6e9f0"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero title over the bath, one per page; second line in Gold Text." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles (Peintures, L'Art de Créer)." },
+      "title": { "displayName": "Title", "purpose": "Featured-works heading at the bath's lower edge." },
+      "title-sheet": { "displayName": "Sheet Title", "purpose": "Name of a work on its lifted sheet; 1.05rem under 760px." },
+      "subtitle": { "displayName": "Subtitle", "purpose": "Line under the display title." },
+      "body-lg": { "displayName": "Body Large", "purpose": "Section prose; line-height 1.55 in the plate, 1.65 in the studio; measure 28ch to 44ch." },
+      "label": { "displayName": "Label", "purpose": "Button text, 0.92rem to 1rem." },
+      "price": { "displayName": "Price", "purpose": "Price in CHF on a sheet, Gold Text, tabular numerals." },
+      "small": { "displayName": "Small", "purpose": "Year line, bath hint, bath tools." }
+    },
+    "shadows": [
+      { "name": "lift", "value": "0 22px 36px -24px rgba(120, 92, 30, 0.45), 0 2px 8px rgba(120, 92, 30, 0.08)", "purpose": "Sheets, plate print and studio print at rest (--shadow-lift)." },
+      { "name": "lift-high", "value": "0 32px 46px -26px rgba(120, 92, 30, 0.55), 0 3px 10px rgba(120, 92, 30, 0.1)", "purpose": "Their hover (--shadow-lift-high)." },
+      { "name": "drop-button", "value": "0 14px 26px -14px rgba(140, 105, 20, 0.7)", "purpose": "Gold drop button at rest." },
+      { "name": "drop-button-hover", "value": "0 18px 32px -14px rgba(140, 105, 20, 0.8)", "purpose": "Gold drop button hover." },
+      { "name": "cart-float", "value": "0 18px 36px -18px rgba(120, 92, 30, 0.55)", "purpose": "Floating cart pill; hover 0 22px 40px -18px at 0.7." },
+      { "name": "flyer-halo", "value": "0 0 0 4px rgba(212, 175, 55, 0.25)", "purpose": "Halo around the gold dot flying to the cart." },
+      { "name": "white-halo-lg", "value": "0 0 18px #fff, 0 0 4px #fff, 0 0 2px #fff", "purpose": "Display title on the live bath (text-shadow)." },
+      { "name": "white-halo", "value": "0 0 14px rgba(255, 255, 255, 0.95)", "purpose": "Subtitles and titles on the live bath (text-shadow; 8px to 16px)." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Lifts, fills, entrances and confirmations (--ease-out)." },
+      { "name": "title-mask-rise", "value": "translateY(105%) to 0, 0.8s ease-out, delays 120ms and 260ms", "purpose": "Hero title words rise out of an overflow mask." },
+      { "name": "group-rise", "value": "opacity 0 + translateY(18px) to rest, 0.6s ease-out, delay 0.5s", "purpose": "Subtitle, drop button and bath tools enter together; featured heading fades at 0.5s." },
+      { "name": "sheet-lift", "value": "translateY(46px) rotate(3x tilt) to rest, 0.8s ease-out, delay 150ms + 90ms per sheet", "purpose": "Staggered entrance of the work sheets." },
+      { "name": "sheet-hover", "value": "translateY(-8px) rotate(-tilt), 0.5s ease-out", "purpose": "Sheet rises and mirrors its tilt on hover." },
+      { "name": "bath-seed", "value": "2400ms, t = 2400 * (1 - (1 - i/n)^2)", "purpose": "Opening marbling composition lays in fast then slows; kept under reduced motion (in place)." },
+      { "name": "drop-spread", "value": "520ms, ease-out cubic", "purpose": "A dropped pigment spreads in place." },
+      { "name": "ripple", "value": "scale 0.4 to 9, opacity 0.9 to 0, 0.65s ease-out", "purpose": "Gold ring at each drop." },
+      { "name": "stylus-press", "value": "scale(0.55), gold wash at 0.25, 0.2s ease-out", "purpose": "Stylus ring tightens while combing." },
+      { "name": "glint", "value": "translateX(-120%) to 120%, 0.7s ease-out", "purpose": "White glint across the drop button on hover." },
+      { "name": "added-pop", "value": "scale 0.94 to 1.04 to 1, 0.5s ease-out", "purpose": "Add-to-cart confirmation; with added-ring (scale 1.18 x 1.6, 0.8s) and added-check (scale 0 rotate -45deg to rest, 0.5s)." },
+      { "name": "cart-flyer", "value": "x 0.65s cubic-bezier(0.45, 0, 0.2, 1); y 0.65s cubic-bezier(0.6, -0.4, 0.75, 0.6), scale to 0.4", "purpose": "Gold dot arcs from the button to the cart pill." },
+      { "name": "count-bump", "value": "scale 0.6 to 1.18 to 1, 0.45s ease-out", "purpose": "Cart count on each addition (650ms after the flyer starts)." },
+      { "name": "float-in", "value": "translateY(24px) scale(0.96) to rest, 0.5s ease-out", "purpose": "Cart pill appears." },
+      { "name": "shimmer", "value": "background-position 100% to -50%, 1.6s linear infinite", "purpose": "Loading placeholders, blush to lavender." },
+      { "name": "image-settle", "value": "opacity 0.7s ease; scale 1.05 to 1, 1.2s ease-out", "purpose": "Loaded image settles into its sheet." },
+      { "name": "press", "value": "scale(0.96 to 0.97), 0.15s ease", "purpose": "Active state of buttons and tools." },
+      { "name": "reduced-motion", "value": "entrances become fade-in 0.5s; glint, flyer and hover transforms removed; drop spread, ripple, seed, pop, ring and count bump kept", "purpose": "No travel or slide under prefers-reduced-motion, every answer stays." }
+    ],
+    "breakpoints": [
+      { "name": "narrow", "value": "760px" },
+      { "name": "tiny", "value": "420px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Drop Button",
+      "kind": "button",
+      "refersTo": "button-drop",
+      "description": "Gold primary action with a white ring mark and a hover glint.",
+      "html": "<button class=\"ds-btn-drop\"><svg class=\"ds-ring\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.4\" fill=\"currentColor\"/></svg>Découvrir la galerie</button>",
+      "css": ".ds-btn-drop { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 30px 0 22px; border: none; border-radius: 999px; background: #d4af37; color: #2b2418; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; box-shadow: 0 14px 26px -14px rgba(140, 105, 20, 0.7); transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s ease; } .ds-btn-drop::before { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-drop .ds-ring { width: 1.15em; height: 1.15em; flex: none; color: #fff; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-drop:hover { background: #c49b25; box-shadow: 0 18px 32px -14px rgba(140, 105, 20, 0.8); } .ds-btn-drop:hover::before { transform: translateX(120%); } .ds-btn-drop:hover .ds-ring { transform: rotate(90deg) scale(1.1); } .ds-btn-drop:active { transform: scale(0.97); } .ds-btn-drop:focus-visible { outline: 2px solid #8a6d12; outline-offset: 3px; }"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary pill with a gold stroke and gold ring mark.",
+      "html": "<button class=\"ds-btn-line\"><svg class=\"ds-ring\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.4\" fill=\"currentColor\"/></svg>Voir la collection</button>",
+      "css": ".ds-btn-line { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px 0 16px; border-radius: 999px; border: 1.5px solid #d4af37; background: transparent; color: #3a3a3a; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 0.98rem; font-weight: 600; cursor: pointer; transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s ease; } .ds-btn-line .ds-ring { width: 1.15em; height: 1.15em; flex: none; color: #d4af37; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-line:hover { background: #f5ead0; } .ds-btn-line:hover .ds-ring { transform: rotate(90deg); } .ds-btn-line:active { transform: scale(0.97); } .ds-btn-line:focus-visible { outline: 2px solid #8a6d12; outline-offset: 3px; }"
+    },
+    {
+      "name": "Lifted Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "A work for sale on tilted white paper over blush, with price and gold add-to-cart.",
+      "html": "<div style=\"background:#fbf0ee;padding:32px;max-width:300px\"><article class=\"ds-sheet\"><div class=\"ds-sheet-image\"></div><div class=\"ds-sheet-body\"><h3 class=\"ds-sheet-name\">Strates</h3><p class=\"ds-sheet-year\">Réalisé en 2024</p><p class=\"ds-sheet-price\">1200 CHF</p><button class=\"ds-sheet-add\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z\"/><path d=\"M3 6h18\"/><path d=\"M16 10a4 4 0 0 1-8 0\"/></svg>Ajouter au panier</button></div></article></div>",
+      "css": ".ds-sheet { background: #ffffff; padding: 12px 12px 18px; border-radius: 3px; box-shadow: 0 22px 36px -24px rgba(120, 92, 30, 0.45), 0 2px 8px rgba(120, 92, 30, 0.08); transform: rotate(-1.2deg); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1); font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; } .ds-sheet:hover { transform: translateY(-8px) rotate(1.2deg); box-shadow: 0 32px 46px -26px rgba(120, 92, 30, 0.55), 0 3px 10px rgba(120, 92, 30, 0.1); } .ds-sheet-image { aspect-ratio: 4 / 5; background: linear-gradient(135deg, #f3d2cc, #e4dbf2 45%, #ecd58a); } .ds-sheet-body { padding: 14px 4px 0; } .ds-sheet-name { margin: 0; font-family: 'Gloock', Georgia, serif; font-weight: 400; font-size: 1.3rem; line-height: 1.15; color: #3a3a3a; } .ds-sheet-year { margin: 4px 0 0; font-size: 0.85rem; color: #6b6560; } .ds-sheet-price { margin: 10px 0 0; font-size: 1.05rem; font-weight: 650; font-variant-numeric: tabular-nums; color: #8a6d12; } .ds-sheet-add { margin-top: 12px; width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid transparent; border-radius: 999px; background: #d4af37; color: #2b2418; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, transform 0.15s ease; } .ds-sheet-add:hover { background: #c49b25; } .ds-sheet-add:active { transform: scale(0.96); } .ds-sheet-add:focus-visible { outline: 2px solid #8a6d12; outline-offset: 3px; }"
+    },
+    {
+      "name": "Add-to-cart, Added",
+      "kind": "button",
+      "refersTo": "sheet-add-added",
+      "description": "Confirmed state: pop, escaping gold ring and check, then disabled.",
+      "html": "<button class=\"ds-sheet-added\" disabled><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Dans le panier</button>",
+      "css": ".ds-sheet-added { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 240px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #ffffff; color: #8a6d12; border: 1px solid #d4af37; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 0.92rem; font-weight: 600; cursor: default; animation: ds-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-sheet-added::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #d4af37; animation: ds-ring 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; pointer-events: none; } .ds-sheet-added svg { animation: ds-check 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-sheet-added:hover, .ds-sheet-added:active { background: #ffffff; } .ds-sheet-added:focus-visible { outline: 2px solid #8a6d12; outline-offset: 3px; } @keyframes ds-pop { 0% { transform: scale(0.94); } 55% { transform: scale(1.04); } 100% { transform: none; } } @keyframes ds-ring { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.6); } } @keyframes ds-check { from { transform: scale(0) rotate(-45deg); } to { transform: none; } }"
+    },
+    {
+      "name": "Bath Tool",
+      "kind": "chip",
+      "refersTo": "bath-tool",
+      "description": "White pill with a gold border controlling the marbling bath.",
+      "html": "<div style=\"background:#ffffff;padding:24px\"><button class=\"ds-bath-tool\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/></svg>Une goutte</button></div>",
+      "css": ".ds-bath-tool { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(212, 175, 55, 0.6); background: rgba(255, 255, 255, 0.85); color: #3a3a3a; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease; } .ds-bath-tool svg { color: #8a6d12; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); } .ds-bath-tool:hover { border-color: #d4af37; background: #f5ead0; } .ds-bath-tool:hover svg { transform: translateY(2px); } .ds-bath-tool:active { transform: scale(0.96); } .ds-bath-tool:focus-visible { outline: 2px solid #8a6d12; outline-offset: 3px; }"
+    },
+    {
+      "name": "Gallery Sheet",
+      "kind": "card",
+      "refersTo": "sheet-more",
+      "description": "Lavender closing sheet with a large gold ring leading to the gallery.",
+      "html": "<button class=\"ds-sheet-more\"><svg class=\"ds-ring\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"12\" cy=\"12\" r=\"2.4\" fill=\"currentColor\"/></svg>Découvrir la galerie</button>",
+      "css": ".ds-sheet-more { width: 240px; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px 12px 18px; border: none; border-radius: 3px; background: #f1ecf8; color: #3a3a3a; font-family: 'Gloock', Georgia, serif; font-size: 1.35rem; text-align: center; cursor: pointer; box-shadow: 0 22px 36px -24px rgba(120, 92, 30, 0.45), 0 2px 8px rgba(120, 92, 30, 0.08); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1); } .ds-sheet-more .ds-ring { width: 2.4rem; height: 2.4rem; color: #d4af37; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); } .ds-sheet-more:hover { transform: translateY(-8px); box-shadow: 0 32px 46px -26px rgba(120, 92, 30, 0.55), 0 3px 10px rgba(120, 92, 30, 0.1); } .ds-sheet-more:hover .ds-ring { transform: rotate(180deg) scale(1.15); } .ds-sheet-more:active { transform: translateY(-4px); } .ds-sheet-more:focus-visible { outline: 2px solid #8a6d12; outline-offset: 3px; }"
+    },
+    {
+      "name": "Floating Cart Pill",
+      "kind": "custom",
+      "refersTo": "cart-float",
+      "description": "Fixed white pill with a gold count that bumps on each addition.",
+      "html": "<button class=\"ds-cart-float\"><span class=\"ds-cart-count\">2</span><span>œuvres dans le panier</span><span class=\"ds-cart-action\">Voir le panier</span></button>",
+      "css": ".ds-cart-float { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px; border-radius: 999px; border: 1px solid rgba(212, 175, 55, 0.5); background: #ffffff; color: #3a3a3a; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-weight: 500; cursor: pointer; box-shadow: 0 18px 36px -18px rgba(120, 92, 30, 0.55); transition: box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1); } .ds-cart-float:hover { box-shadow: 0 22px 40px -18px rgba(120, 92, 30, 0.7); } .ds-cart-float:active { box-shadow: 0 12px 24px -16px rgba(120, 92, 30, 0.55); } .ds-cart-float:focus-visible { outline: 2px solid #8a6d12; outline-offset: 3px; } .ds-cart-count { display: inline-grid; place-items: center; min-width: 36px; height: 36px; border-radius: 999px; background: #d4af37; color: #2b2418; font-weight: 700; font-variant-numeric: tabular-nums; animation: ds-bump 0.45s cubic-bezier(0.16, 1, 0.3, 1); } .ds-cart-action { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #f5ead0; color: #3a3a3a; font-weight: 600; transition: background-color 0.2s ease; } .ds-cart-float:hover .ds-cart-action { background: #d4af37; } @keyframes ds-bump { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: none; } }"
+    },
+    {
+      "name": "Marbling Bath",
+      "kind": "custom",
+      "description": "Signature full-bleed white canvas: click drops pastel pigment with a gold ripple, drag combs it. Static stand-in for preview.",
+      "html": "<div class=\"ds-bath\"><span class=\"ds-drop ds-d1\"></span><span class=\"ds-drop ds-d2\"></span><span class=\"ds-drop ds-d3\"></span><span class=\"ds-ripple\"></span><h1 class=\"ds-bath-title\">Créations <span>Artisanales</span></h1></div>",
+      "css": ".ds-bath { position: relative; height: 260px; background: #ffffff; overflow: hidden; padding: 32px; } .ds-drop { position: absolute; border-radius: 50%; box-shadow: 0 0 0 1px rgba(176, 138, 32, 0.38); } .ds-d1 { right: 40px; top: 30px; width: 180px; height: 180px; background: radial-gradient(circle, #d4af37 0 12%, #ffffff 12% 14%, #f3d2cc 14% 30%, #d5e8dc 30% 48%, #ecd58a 48% 50%, #e4dbf2 50% 70%, #f8e1c8 70% 100%); } .ds-d2 { right: 220px; top: 120px; width: 110px; height: 110px; background: radial-gradient(circle, #f6e9f0 0 22%, #d6e4f3 22% 46%, #ecd58a 46% 50%, #f3d2cc 50% 100%); } .ds-d3 { right: 170px; top: 10px; width: 70px; height: 70px; background: radial-gradient(circle, #d5e8dc 0 35%, #e4dbf2 35% 100%); } .ds-ripple { position: absolute; right: 80px; top: 200px; width: 40px; height: 40px; border: 1.5px solid #d4af37; border-radius: 50%; opacity: 0.6; } .ds-bath-title { position: relative; margin: 0; max-width: 60%; font-family: 'Gloock', Georgia, serif; font-weight: 400; font-size: 3rem; line-height: 0.98; letter-spacing: -0.02em; color: #3a3a3a; text-shadow: 0 0 18px #fff, 0 0 4px #fff, 0 0 2px #fff; } .ds-bath-title span { color: #8a6d12; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Floating pigment",
+    "overview": "The site is a marbling bath. The water is white; pastel pigment (rose, mint, sky, lilac, apricot, straw, petal) floats on it, every drop edged with a fine gold vein, and the visitor can drop and comb it into patterns that never repeat, the way each canvas exists once. Content is lifted out of the bath as white paper sheets, slightly tilted, casting soft warm shadows onto pastel grounds below.\n\nGold is the house colour (#d4af37). It fills the primary action and the add-to-cart button, rings each drop as it lands, follows the stylus, counts the cart, and flies to the cart when a work is added. Gold set as text darkens to Gold Text (#8a6d12) so it stays legible on light grounds. Display type is Gloock, a high-contrast serif with the weight of a printed plate title; text is Schibsted Grotesk, plain and warm. Marks are drawn rings (a drop seen from above) and a combed wave edge, never decorative glyphs.\n\nEvery gesture answers visibly: a drop spreads with a gold ripple, a button confirms with a pop and a ring, the cart count bumps. Grounds stay light (white and pastel); the world never goes dark or saturated.",
+    "keyCharacteristics": [
+      "White marbling bath, full-bleed, with pastel pigment and gold veins the visitor drops and combs.",
+      "Content lifted out on tilted white paper sheets with long, soft, gold-tinted shadows.",
+      "Gold filled actions with dark text; gold text darkened to #8a6d12.",
+      "Pastel section grounds: blush under the works, sage for the studio, lavender for the gallery sheet.",
+      "Gloock display over Schibsted Grotesk text; pill-shaped controls; ring mark leading navigation buttons.",
+      "Every interaction gives a visible, gold-accented response, kept under reduced motion."
+    ],
+    "rules": [
+      { "name": "The Gold Fill Rule", "body": "Gold fills carry On Gold (#2b2418) text, never white. Gold used as text is always Gold Text (#8a6d12), never #d4af37.", "section": "colors" },
+      { "name": "The Light Ground Rule", "body": "Every ground is white or a pastel (blush, sage, lavender). No dark or saturated surface anywhere in the world.", "section": "colors" },
+      { "name": "The Lifted Sheet Rule", "body": "Anything that carries content on paper is a white sheet: 3px corners, a paper margin around the image, a small rotation (-1.2deg to 2deg), and the Lift shadow. Hover rises 8px, mirrors its tilt, and takes Lift, high.", "section": "elevation" },
+      { "name": "The Halo Rule", "body": "Text set on the live canvas always carries the white halo; text on flat grounds never does.", "section": "elevation" },
+      { "name": "The Answer Rule", "body": "Every interactive gesture produces a visible response within the gesture. A control that changes state silently is a defect.", "section": "components" },
+      { "name": "The Reduced Motion Rule", "body": "Under `prefers-reduced-motion`, nothing travels or slides: entrances become a 0.5s fade, the glint, the flyer dot and hover lifts are removed. Responses that stay in place remain: the drop spread, the ripple, the bath seed, the add-to-cart pop and ring, and the count bump.", "section": "components" }
+    ],
+    "dos": [
+      "Do open a surface on the white bath, full-bleed, and lift content out of it onto pastel grounds below.",
+      "Do carry content on white lifted sheets: 3px corners, slight tilt, the Lift shadow.",
+      "Do fill primary actions with House Gold (#d4af37) and On Gold (#2b2418) text; set gold text in Gold Text (#8a6d12).",
+      "Do use blush (#fbf0ee), sage (#edf4ef) and lavender (#f1ecf8) as section grounds.",
+      "Do lead navigation buttons with the ring mark in gold.",
+      "Do use Gloock 400 for headings and Schibsted Grotesk for everything else.",
+      "Do use a 2px Gold Text focus outline, 3px offset.",
+      "Do give every gesture a visible answer, and keep in-place answers under reduced motion.",
+      "Do use the 0.16, 1, 0.3, 1 ease-out curve for lifts, fills and confirmations."
+    ],
+    "donts": [
+      "Don't use dark or saturated grounds (the rejected teal bath and vermilion accent).",
+      "Don't set white text on gold, or #d4af37 as text on a light ground.",
+      "Don't put pigment colours in UI chrome; they belong to the canvas.",
+      "Don't use hard offset shadows or square-cornered buttons.",
+      "Don't set text over the live canvas without the white halo.",
+      "Don't let anything travel across the screen under reduced motion.",
+      "Don't add small uppercase labels above headings, or emoji and glyph characters as icons."
+    ]
+  }
+}

@@ -26,9 +26,9 @@ const MentionsLegales = ({ onClose }) => {
 
       <h3>Hébergement du site</h3>
       <p>
-        Hébergeur : GitHub, Inc.<br />
-        Adresse : 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br />
-        Site web : https://github.com
+        Hébergeur : Render Services, Inc.<br />
+        Adresse : 525 Brannan Street, Suite 300, San Francisco, CA 94107, États-Unis<br />
+        Site web : https://render.com
       </p>
 
       <h3>Création</h3>
