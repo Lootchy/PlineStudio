@@ -197,7 +197,9 @@
   display: block;
   margin-bottom: 8px;
   color: #3a3a3a;
+  font-size: 14px;
   font-weight: 500;
+  letter-spacing: 0.5px;
 }
 
 .form-group input,
@@ -210,6 +212,12 @@
   font-size: 15px;
   transition: all 0.3s ease;
   font-family: 'Montserrat', sans-serif;
+  background: #fafafa;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 120px;
 }
 
 .form-group input:focus,
@@ -217,6 +225,7 @@
 .form-group textarea:focus {
   outline: none;
   border-color: #d4af37;
+  background: white;
 }
 
 .form-group small {

@@ -7,8 +7,28 @@
 
 .main-content {
   flex: 1;
-  padding-top: 80px;
-  min-height: calc(100vh - 80px);
+  padding-top: var(--nav-h);
+  min-height: calc(100vh - var(--nav-h));
+  outline: none; /* reçoit le focus quand le bouton d'origine a disparu */
+}
+
+/* Premier chargement : l'anneau tourne (ring-turn, Accueil.css). */
+.page-wait {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  font-size: 2.4rem;
+  color: var(--gold);
+}
+
+.page-wait .ring {
+  animation: ring-turn 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-wait .ring {
+    animation: none;
+  }
 }
 
 /* Animations globales */
@@ -94,10 +114,6 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .main-content {
-    padding-top: 70px;
-  }
-  
   .section-title {
     font-size: 36px;
   }

@@ -1,152 +1,292 @@
+/* ── À propos : le bain en tête, puis l'atelier sur papier levé ──────────
+   Jetons, polices, bain, boutons (.btn-drop, .btn-line) et marque en
+   anneaux viennent d'Accueil.css. */
+
 .apropos {
-  padding: 40px 0 80px;
-  min-height: 100vh;
+  width: 100%;
+  font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--ink);
+  background: var(--blush);
 }
 
-.apropos-content {
+/* ── Le bain d'en-tête ───────────────────────────────────────────────── */
+.apropos-bath {
+  position: relative;
+  height: clamp(460px, 64svh, 580px);
+  background: var(--white);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.apropos-copy {
+  position: absolute;
+  left: var(--axis);
+  top: clamp(36px, 7vh, 72px);
+  max-width: min(36rem, 50vw);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.apropos-title {
+  font-size: clamp(3rem, 7.4vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-shadow: 0 0 18px #fff, 0 0 4px #fff, 0 0 2px #fff;
+  animation: rise-in 0.7s var(--ease-out) 0.1s both;
+}
+
+.apropos-subtitle {
+  margin-top: 14px;
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--gold-text);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
+  animation: rise-in 0.6s var(--ease-out) 0.3s both;
+}
+
+.apropos-welcome {
+  margin-top: 22px;
+  max-width: 30ch;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 0 3px #fff;
+  animation: rise-in 0.6s var(--ease-out) 0.45s both;
+}
+
+/* ── L'atelier : la photo levée du bain, le texte à côté ─────────────── */
+.apropos-story {
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 60px;
-  margin-top: 40px;
+  grid-template-columns: minmax(0, 380px) minmax(0, 38rem);
+  gap: clamp(36px, 7vw, 112px);
+  align-items: start;
+  margin-top: -150px;
+  padding: 0 var(--axis) 150px;
+  background: linear-gradient(to bottom, transparent 150px, var(--blush) 150px);
+}
+
+.apropos-print {
+  margin: 0;
+  background: var(--white);
+  padding: 12px 12px 0;
+  border-radius: 3px;
+  --tilt: -1.2deg; /* lu par l'animation sheet-lift d'Accueil.css */
+  transform: rotate(var(--tilt));
+  box-shadow: var(--shadow-lift);
+  transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out);
+  animation: sheet-lift 0.8s var(--ease-out) 0.25s backwards;
+}
+
+.apropos-print:hover {
+  transform: rotate(0.4deg) translateY(-8px);
+  box-shadow: var(--shadow-lift-high);
+}
+
+.apropos-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+/* La légende s'écrit dans la marge du papier. */
+.apropos-print figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 6px 18px;
+}
+
+.print-place {
+  font-family: 'Gloock', Georgia, serif;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.print-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.print-facts strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-text);
 }
 
 .apropos-text {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
+  padding-top: 190px; /* le texte commence sous le bord du bain */
 }
 
-.text-section h3 {
-  font-size: 32px;
-  margin-bottom: 15px;
-  color: #3a3a3a;
-  font-weight: 400;
-  letter-spacing: 1px;
+.apropos-lead {
+  font-family: 'Gloock', Georgia, serif;
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  line-height: 1.18;
+  color: var(--ink);
+  text-wrap: pretty;
 }
 
-.text-section p {
-  font-size: 17px;
-  line-height: 1.8;
-  color: #5a5a5a;
+.apropos-lead em {
+  font-style: normal;
+  color: var(--gold-text);
 }
 
-.values-list {
-  list-style: none;
-  margin-top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.apropos-text p:not(.apropos-lead),
+.gesture-text p {
+  margin-top: 26px;
+  max-width: 60ch;
+  font-size: 1.15rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  text-wrap: pretty;
 }
 
-.values-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 15px;
-  padding: 20px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  transition: all 0.3s ease;
+/* ── Le geste et la matière : bande sauge, bord ondulé ───────────────── */
+.apropos-gesture {
+  position: relative;
+  z-index: 3; /* le bord ondulé passe au-dessus de la bande rosée */
+  background: var(--sage);
+  padding: 110px var(--edge) 190px;
 }
 
-.values-list li:hover {
-  transform: translateX(10px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-}
-
-.value-icon {
-  font-size: 28px;
-  flex-shrink: 0;
-}
-
-.values-list strong {
-  display: block;
-  font-size: 18px;
-  color: #3a3a3a;
-  margin-bottom: 5px;
-  font-weight: 500;
-}
-
-.values-list p {
-  font-size: 15px;
-  color: #8a8a8a;
-  margin: 0;
-}
-
-.apropos-visuals {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.image-placeholder {
-  background: linear-gradient(135deg, #e8dcc4 0%, #d4c4a8 100%);
-  border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-}
-
-.main-image {
-  height: 400px;
+.apropos-edge {
+  position: absolute;
+  left: 0;
+  top: -59px;
   width: 100%;
-  object-fit: cover;
-  border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  height: 60px;
+  display: block;
 }
 
-.stats-grid {
+.apropos-edge path {
+  fill: var(--sage);
+}
+
+.gesture-inner {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 4fr);
+  gap: clamp(36px, 7vw, 120px);
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-.stat-card {
-  background: white;
-  padding: 30px 20px;
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
+.gesture-title {
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1;
+  color: var(--ink);
 }
 
-.stat-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+.gesture-text p:first-of-type {
+  margin-top: 28px;
 }
 
-.stat-card h4 {
-  font-size: 36px;
-  color: #d4af37;
-  margin-bottom: 10px;
-  font-weight: 500;
+.gesture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 36px;
 }
 
-.stat-card p {
-  font-size: 14px;
-  color: #5a5a5a;
+.gesture-actions .btn-drop,
+.gesture-actions .btn-line {
+  margin-top: 0;
+  animation: none;
+}
+
+.gesture-print {
   margin: 0;
+  background: var(--white);
+  padding: 14px 14px 40px;
+  border-radius: 3px;
+  transform: rotate(2deg);
+  box-shadow: var(--shadow-lift);
+  transition: transform 0.6s var(--ease-out), box-shadow 0.6s var(--ease-out);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .apropos {
-    padding: 20px 0 60px;
+.gesture-print:hover {
+  transform: rotate(0.5deg) translateY(-8px);
+  box-shadow: var(--shadow-lift-high);
+}
+
+.gesture-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1; /* la toile entière, sans recadrage */
+  object-fit: cover;
+}
+
+/* ── Petits écrans ───────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .apropos-bath {
+    height: 520px;
   }
 
-  .apropos-content {
+  .apropos-copy {
+    max-width: none;
+    right: var(--edge);
+    top: 32px;
+  }
+
+  .apropos-story {
     grid-template-columns: 1fr;
-    gap: 40px;
+    margin-top: -110px;
+    padding-bottom: 130px;
+    background: linear-gradient(to bottom, transparent 110px, var(--blush) 110px);
   }
 
-  .text-section h3 {
-    font-size: 26px;
+  .apropos-print {
+    width: min(100%, 360px);
+    justify-self: center;
   }
 
-
-  .values-list li {
-    padding: 15px;
+  .apropos-text {
+    padding-top: 0;
   }
 
-  .values-list li:hover {
-    transform: translateX(5px);
+  .apropos-gesture {
+    padding: 80px var(--edge) 150px;
+  }
+
+  .gesture-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .gesture-print {
+    width: min(100%, 360px);
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apropos-title,
+  .apropos-subtitle,
+  .apropos-welcome {
+    animation-name: fade-in;
+    animation-duration: 0.5s;
+  }
+
+  .apropos-print {
+    animation: fade-in 0.5s both;
+  }
+
+  .apropos-print:hover {
+    transform: rotate(var(--tilt));
+  }
+
+  .gesture-print:hover {
+    transform: rotate(2deg);
   }
 }

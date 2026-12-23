@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../supabaseClient';
 import emailjs from '@emailjs/browser';
+import lightPhoto from './lightPhoto';
 import './AdminPanel.css';
 
 const AdminPanel = ({ onLogout }) => {
@@ -161,14 +162,15 @@ const AdminPanel = ({ onLogout }) => {
 
       // Gestion de l'upload d'image
       if (imageFile) {
-        const fileExt = imageFile.name.split('.').pop();
+        const photo = await lightPhoto(imageFile);
+        const fileExt = photo.name.split('.').pop();
         const fileName = `${Math.random()}.${fileExt}`;
         
         console.log('📤 Upload image:', fileName);
         
         const { error: uploadError, data } = await supabase.storage
           .from('products-images')
-          .upload(fileName, imageFile);
+          .upload(fileName, photo, { cacheControl: '31536000' }); // nom unique : gardée un an en cache
 
         if (uploadError) {
           console.error('❌ Erreur upload:', uploadError);

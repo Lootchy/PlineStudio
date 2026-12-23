@@ -1,137 +1,230 @@
+/* ── Contact : le bain en tête, une lettre sur papier levé ───────────────
+   Jetons, polices, bain, champs (.field), boutons (.btn-drop, .btn-line) et animations
+   (rise-in, sheet-lift, added-pop) viennent d'Accueil.css. */
+
 .contact {
-  padding: 40px 0 80px;
-  min-height: 100vh;
+  width: 100%;
+  font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--ink);
+  background: var(--blush);
 }
 
-.contact-content {
+/* ── Le bain d'en-tête ───────────────────────────────────────────────── */
+.contact-bath {
+  position: relative;
+  height: clamp(400px, 54svh, 500px);
+  background: var(--white);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.contact-copy {
+  position: absolute;
+  left: var(--axis);
+  top: clamp(36px, 7vh, 72px);
+  max-width: min(36rem, 50vw);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.contact-title {
+  font-size: clamp(3rem, 7.4vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-shadow: 0 0 18px #fff, 0 0 4px #fff, 0 0 2px #fff;
+  animation: rise-in 0.7s var(--ease-out) 0.1s both;
+}
+
+/* « Contactez-moi » ne se coupe pas au tiret (prime sur text-wrap: balance). */
+.contact .contact-title {
+  text-wrap: nowrap;
+}
+
+.contact-subtitle {
+  margin-top: 14px;
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--gold-text);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
+  animation: rise-in 0.6s var(--ease-out) 0.3s both;
+}
+
+/* ── Le bureau : la lettre, puis les coordonnées ─────────────────────── */
+.contact-desk {
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 60px;
-  margin-top: 40px;
+  grid-template-columns: minmax(0, 42rem) minmax(16rem, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+  margin-top: -170px;
+  padding: 0 var(--axis) 150px;
+  background: linear-gradient(to bottom, transparent 170px, var(--blush) 170px);
 }
 
-.contact-info h3 {
-  font-size: 28px;
-  margin-bottom: 30px;
-  color: #3a3a3a;
-  font-weight: 400;
+/* La lettre est une feuille levée ; elle reste droite pour qu'on y écrive. */
+.contact-letter {
+  --tilt: 0deg;
+  background: var(--white);
+  border-radius: 3px;
+  padding: clamp(24px, 4vw, 44px) clamp(20px, 4vw, 44px) clamp(28px, 4vw, 40px);
+  box-shadow: var(--shadow-lift);
+  animation: sheet-lift 0.8s var(--ease-out) 0.2s backwards;
 }
 
-.info-item {
+.letter-foot {
+  margin-top: 32px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 15px;
-  font-size: 16px;
-  margin-bottom: 20px;
-  color: #5a5a5a;
+  gap: 16px 22px;
 }
 
-.info-item .icon {
-  font-size: 20px;
+.letter-send {
+  margin-top: 0;
+  animation: none;
+  isolation: isolate;
 }
 
-.social-links {
-  margin-top: 50px;
+/* Message parti : le bouton fait « pop » et un anneau d'or s'en échappe. */
+.letter-send.is-sent {
+  animation: added-pop 0.5s var(--ease-out), sent-ring 0.8s var(--ease-out);
 }
 
-.social-links h4 {
-  font-size: 20px;
-  margin-bottom: 20px;
-  color: #3a3a3a;
-  font-weight: 400;
+@keyframes sent-ring {
+  from { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.75), 0 14px 26px -14px rgba(140, 105, 20, 0.7); }
+  to { box-shadow: 0 0 0 16px rgba(212, 175, 55, 0), 0 14px 26px -14px rgba(140, 105, 20, 0.7); }
 }
 
-.social-icons {
+.letter-status {
+  flex: 1 1 16rem;
+}
+
+.letter-status p {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  animation: rise-in 0.45s var(--ease-out) both;
+}
+
+.status-ok {
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.status-error {
+  color: var(--alert);
+}
+
+.status-error a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ── Les coordonnées ─────────────────────────────────────────────────── */
+.contact-card {
+  padding-top: 200px; /* sous le bord du bain */
   display: flex;
   flex-direction: column;
+  gap: 18px;
+}
+
+.info-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 1.05rem;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+a.info-line {
+  text-decoration: underline;
+  text-decoration-color: rgba(212, 175, 55, 0.7);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+a.info-line:hover {
+  text-decoration-color: var(--gold-text);
+}
+
+.info-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--gold-text);
+  transition: transform 0.4s var(--ease-out);
+}
+
+a.info-line:hover .info-icon {
+  transform: translateY(-2px);
+}
+
+.social-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
-.social-icon {
-  padding: 12px 25px;
-  background: white;
-  border-radius: 20px;
-  color: #000000;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  display: inline-block;
-  text-align: center;
+.social-list .btn-line {
+  margin-top: 0;
 }
 
-.social-icon:hover {
-  background: #d4af37;
-  color: white;
-  transform: translateX(5px);
-}
-
-.contact-form-wrapper {
-  background: white;
-  padding: 40px;
-  border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-}
-
-.form-group {
-  margin-bottom: 25px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 10px;
-  color: #3a3a3a;
-  font-size: 14px;
-  letter-spacing: 0.5px;
-  font-weight: 400;
-}
-
-.form-group input,
-.form-group textarea {
-  width: 100%;
-  padding: 14px 18px;
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 15px;
-  transition: all 0.3s ease;
-  font-family: 'Montserrat', sans-serif;
-  background: #fafafa;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-  outline: none;
-  border-color: #d4af37;
-  background: white;
-}
-
-.form-group textarea {
-  resize: vertical;
-  min-height: 120px;
-}
-
-.btn-full {
-  width: 100%;
-  margin-top: 10px;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-  .contact {
-    padding: 20px 0 60px;
+/* ── Petits écrans ───────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .contact-bath {
+    height: 440px;
   }
 
-  .contact-content {
+  .contact-copy {
+    max-width: none;
+    right: var(--edge);
+    top: 32px;
+  }
+
+  .contact-title {
+    font-size: min(3rem, 13vw);
+  }
+
+  .contact-desk {
     grid-template-columns: 1fr;
-    gap: 40px;
+    margin-top: -120px;
+    padding-bottom: 130px;
+    background: linear-gradient(to bottom, transparent 120px, var(--blush) 120px);
   }
 
-  .contact-form-wrapper {
-    padding: 30px 20px;
+  .contact-card {
+    padding-top: 0;
   }
 
-  .social-icons {
-    flex-direction: row;
-    flex-wrap: wrap;
+  .letter-send {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-title,
+  .contact-subtitle,
+  .contact-letter {
+    animation-name: fade-in;
+    animation-duration: 0.5s;
+  }
+
+  .letter-status p {
+    animation-name: fade-in;
+  }
+
+  a.info-line:hover .info-icon {
+    transform: none;
   }
 }

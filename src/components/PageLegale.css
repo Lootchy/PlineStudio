@@ -1,91 +1,129 @@
-/* ─── Overlay pages légales ─────────────────────────────────────── */
-.legale-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  animation: fadeInOverlay 0.2s ease;
+/* ── Pages légales : une feuille droite, faite pour lire ─────────────────
+   Jetons, voile (.veil), bouton de fermeture (.sheet-close) et polices
+   viennent d'Accueil.css. */
+
+.legale {
+  width: min(780px, 100%);
+  margin: auto;
+  padding: 56px 112px 64px 64px; /* à droite, le couloir du bouton de fermeture */
+  background: var(--white);
+  border-radius: 3px;
+  box-shadow: var(--shadow-lift-high);
+  outline: none;
+  font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  animation: veil-sheet-in 0.6s var(--ease-out) both;
 }
 
-.legale-modal {
-  background: #fdfbf7;
-  border-radius: 14px;
-  max-width: 760px;
-  width: 100%;
-  max-height: 88vh;
-  overflow-y: auto;
-  position: relative;
-  padding: 48px 52px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-  animation: slideUpModal 0.3s ease;
-}
-
-.legale-close {
+/* Le bouton suit la lecture dans son couloir : on peut fermer sans remonter,
+   et il ne recouvre jamais le texte. */
+.legale .sheet-close {
   position: sticky;
-  top: 0;
+  top: -24px; /* le voile a déjà 48px de marge */
   float: right;
-  background: none;
-  border: none;
-  font-size: 22px;
-  cursor: pointer;
-  color: #888;
-  transition: color 0.2s;
-  margin-bottom: -30px;
-  margin-right: -10px;
-}
-.legale-close:hover { color: #3a3a3a; }
-
-.legale-content h1 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 36px;
-  font-weight: 400;
-  color: #3a3a3a;
-  margin-bottom: 30px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #e8e0d0;
+  margin: 0 -80px 0 0;
 }
 
-.legale-content h2 {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 20px;
-  font-weight: 500;
-  color: #d4af37;
-  margin-top: 30px;
-  margin-bottom: 10px;
-  letter-spacing: 0.5px;
+.legale-title {
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  line-height: 1.02;
+  color: var(--ink);
 }
 
-.legale-content p {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 14px;
-  line-height: 1.85;
-  color: #555;
-  margin-bottom: 12px;
+.legale h3 {
+  margin-top: 40px;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  color: var(--ink);
 }
 
-.legale-content ul {
-  font-family: 'Montserrat', sans-serif;
-  font-size: 14px;
-  line-height: 1.85;
-  color: #555;
-  margin-bottom: 12px;
-  padding-left: 22px;
-}
-.legale-content ul li {
-  margin-bottom: 6px;
+.legale p,
+.legale ul {
+  margin-top: 12px;
+  max-width: 68ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
 }
 
-.legale-content a {
-  color: #d4af37;
+.legale-title + p {
+  margin-top: 24px;
+}
+
+.legale ul {
+  padding-left: 1.2em;
+}
+
+.legale li + li {
+  margin-top: 6px;
+}
+
+.legale li::marker {
+  color: var(--gold);
+}
+
+.legale strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.legale a {
+  color: var(--ink);
   text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: color 0.25s var(--ease-out);
 }
-.legale-content a:hover { color: #b8902a; }
 
-@media (max-width: 640px) {
-  .legale-modal { padding: 28px 22px; }
-  .legale-content h1 { font-size: 26px; }
+.legale a:hover {
+  color: var(--gold-text);
+}
+
+/* Petits écrans : pas de place pour un couloir, le titre reste en haut avec le bouton. */
+@media (max-width: 760px) {
+  .legale-veil {
+    padding: 16px;
+  }
+
+  .legale {
+    padding: 0 20px 40px;
+  }
+
+  .legale .sheet-close {
+    top: -4px;
+    margin: 12px -8px 0 12px;
+  }
+
+  .legale-title {
+    position: sticky;
+    top: -16px;
+    min-height: 72px;
+    margin: 0 -20px;
+    padding: 20px 76px 16px 20px;
+    background: var(--white);
+    box-shadow: 0 12px 14px -14px rgba(140, 105, 20, 0.45);
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .legale-title + p {
+    margin-top: 12px;
+  }
+
+  .legale h3 {
+    margin-top: 32px;
+  }
+
+  .legale-title + h3 {
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legale {
+    animation-name: fade-in;
+    animation-duration: 0.5s;
+  }
 }

@@ -32,6 +32,176 @@ app.use(cors({
   credentials: true
 }));
 
+// ============================================
+// ENREGISTRER UNE VENTE
+// Appelé par Stripe (webhook) et par la page de confirmation. Ce qui est déjà
+// fait est noté sur le paiement Stripe : rien n'est refait si on rappelle.
+// ============================================
+const EMAILJS = {
+  service: 'service_dbld4x9',
+  publicKey: 'jfqgj4uQ-XdvWp_JP',
+  privateKey: process.env.EMAILJS_PRIVATE_KEY, // sans elle, c'est la page de confirmation qui envoie
+  clientTemplate: 'template_f2cbd3y',
+  atelierTemplate: 'template_i3869up',
+};
+const ATELIER_EMAIL = 'plinestudio25@gmail.com';
+
+const sendEmail = async (template, params) => {
+  const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      service_id: EMAILJS.service,
+      template_id: template,
+      user_id: EMAILJS.publicKey,
+      accessToken: EMAILJS.privateKey,
+      template_params: params,
+    }),
+  });
+  if (!response.ok) throw new Error(`EmailJS ${response.status} : ${await response.text()}`);
+};
+
+// Les emails partent en HTML : on neutralise ce que le client a saisi chez Stripe.
+const escapeHtml = (text) =>
+  String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+const orderEmails = (session, items, alreadySold) => {
+  const customer = session.customer_details || {};
+  const addr = session.shipping_details?.address || customer.address || {};
+  const amount = session.amount_total / 100;
+  const phone = customer.phone || 'Non renseigné';
+  const addressHTML = [
+    addr.line1,
+    addr.line2,
+    [addr.postal_code, addr.city].filter(Boolean).join(' '),
+    addr.country,
+  ].filter(Boolean).map(escapeHtml).join('<br>');
+  const productsHTML = items
+    .map(item => `<li><strong>${escapeHtml(item.description)}</strong> (Quantité: ${item.quantity})</li>`)
+    .join('');
+  const warningHTML = alreadySold.length === 0 ? '' : `
+    <p><strong>⚠️ À vérifier : ${alreadySold.map(escapeHtml).join(', ')} n'était déjà plus en vente au moment du paiement. L'œuvre a peut-être été vendue deux fois.</strong></p>`;
+
+  return {
+    client: {
+      to_name: customer.name || 'Client',
+      to_email: customer.email,
+      amount,
+      shipping_address: addressHTML,
+      product_list: productsHTML,
+      phone,
+    },
+    atelier: {
+      subject: `💰 Nouvelle commande : ${amount} CHF`,
+      title: 'Action requise : Préparation Commande',
+      to_email: ATELIER_EMAIL,
+      html_content: `${warningHTML}
+    <div style="background: #fff3cd; padding: 10px; text-align: center; margin-bottom: 20px;">
+      <strong>💰 Montant payé : ${amount} CHF</strong>
+    </div>
+    <p><strong>Client :</strong> ${escapeHtml(customer.name || 'Non renseigné')} (<a href="mailto:${escapeHtml(customer.email)}">${escapeHtml(customer.email)}</a>)</p>
+    <p><strong>Téléphone :</strong> ${escapeHtml(phone)}</p>
+    <h3>📍 Adresse de livraison :</h3>
+    <div style="background: #fdfbf7; padding: 10px; border: 1px solid #ddd;">${addressHTML}</div>
+    <h3>📦 Produits :</h3>
+    <ul>${productsHTML}</ul>`,
+    },
+  };
+};
+
+const listItems = async (sessionId) =>
+  (await stripe.checkout.sessions.listLineItems(sessionId, { expand: ['data.price.product'] })).data;
+
+const processSale = async (sessionId) => {
+  const session = await stripe.checkout.sessions.retrieve(sessionId, { expand: ['payment_intent'] });
+  if (session.payment_status !== 'paid') return;
+  const items = await listItems(sessionId);
+  const payment = session.payment_intent;
+  const done = { ...payment.metadata };
+  const note = async (metadata) => {
+    Object.assign(done, metadata);
+    await stripe.paymentIntents.update(payment.id, { metadata });
+  };
+
+  // 1. Les œuvres payées quittent la vente.
+  if (!done.vente_enregistree) {
+    const alreadySold = [];
+    for (const item of items) {
+      const id = item.price?.product?.metadata?.supabase_id;
+      if (!id) continue;
+      const { data, error } = await supabase
+        .from('products')
+        .update({ section: 'portfolio' })
+        .eq('id', id)
+        .eq('section', 'vente')
+        .select('id');
+      if (error) throw new Error(`Œuvre ${id} non mise à jour : ${error.message}`);
+      if (data.length === 0) alreadySold.push(item.description);
+      else console.log(`✅ Œuvre ${id} déplacée en portfolio`);
+    }
+    if (alreadySold.length) console.error('⚠️ Œuvre payée mais déjà vendue :', alreadySold.join(', '), sessionId);
+    // Stripe limite une valeur à 500 caractères.
+    await note({ vente_enregistree: 'oui', deja_vendue: alreadySold.join(' | ').slice(0, 500) });
+  }
+
+  // 2. Les emails, un par seconde au plus (limite d'EmailJS).
+  if (!EMAILJS.privateKey) return;
+  const emails = orderEmails(session, items, (done.deja_vendue || '').split(' | ').filter(Boolean));
+  if (!done.email_atelier) {
+    await sendEmail(EMAILJS.atelierTemplate, emails.atelier);
+    await note({ email_atelier: 'oui' });
+    await new Promise(resolve => setTimeout(resolve, 1100));
+  }
+  if (!done.email_client) {
+    await sendEmail(EMAILJS.clientTemplate, emails.client);
+    await note({ email_client: 'oui' });
+  }
+};
+
+// Stripe et la page de confirmation arrivent souvent en même temps : une seule passe à la fois.
+const salesInProgress = new Map();
+const recordSale = (sessionId) => {
+  if (!salesInProgress.has(sessionId)) {
+    salesInProgress.set(sessionId, processSale(sessionId).finally(() => salesInProgress.delete(sessionId)));
+  }
+  return salesInProgress.get(sessionId);
+};
+
+// ============================================
+// ROUTE 0 : STRIPE PRÉVIENT QU'UN PAIEMENT EST PASSÉ
+// Même si le client a fermé la page. En cas d'échec (500), Stripe réessaie pendant 3 jours.
+// À placer avant express.json() : la signature se vérifie sur le texte brut.
+// ============================================
+app.post('/stripe-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  if (!process.env.STRIPE_WEBHOOK_SECRET) {
+    console.error('❌ STRIPE_WEBHOOK_SECRET manque dans la configuration du serveur');
+    return res.status(503).send('Webhook non configuré');
+  }
+
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET);
+  } catch (error) {
+    console.error('❌ Webhook refusé :', error.message);
+    return res.status(400).send('Signature invalide');
+  }
+
+  try {
+    if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)) {
+      await recordSale(event.data.object.id);
+    }
+    res.json({ received: true });
+  } catch (error) {
+    console.error('🔥 Vente non enregistrée, Stripe va réessayer :', error);
+    res.status(500).send('Vente non enregistrée');
+  }
+});
+
 app.use(express.json());
 
 // ROUTE DE DEBUG
@@ -107,6 +277,8 @@ app.post('/create-checkout-session', async (req, res) => {
       customer_email: customerEmail,
       line_items: line_items,
       mode: 'payment',
+      // Une page de paiement oubliée ne permet pas d'acheter une œuvre vendue entre-temps (30 min, le minimum de Stripe).
+      expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
       shipping_address_collection: { allowed_countries: ['FR', 'CH', 'BE', 'DE', 'IT', 'ES', 'NL', 'AT', 'LU'] },
       shipping_options: [
         {
@@ -156,32 +328,16 @@ app.post('/create-checkout-session', async (req, res) => {
 
 // ============================================
 // ROUTE 2 : RÉCUPÉRER LES DÉTAILS APRÈS PAIEMENT
-//           + Déplacer automatiquement l'œuvre en portfolio
-//           + Envoyer la newsletter
+//           + Enregistrer la vente, si Stripe ne l'a pas déjà fait faire
 // ============================================
 app.get('/payment-status/:sessionId', async (req, res) => {
   try {
     const sessionId = req.params.sessionId;
     const session   = await stripe.checkout.sessions.retrieve(sessionId);
-    const lineItems = await stripe.checkout.sessions.listLineItems(sessionId, {
-      expand: ['data.price.product']
-    });
+    const products  = await listItems(sessionId);
 
-    // ─── Déplacer les œuvres vendues en portfolio (seulement si vraiment payé) ──
-    for (const item of (session.payment_status === 'paid' ? lineItems.data : [])) {
-      const product = item.price?.product;
-      const supabaseId = product?.metadata?.supabase_id;
-      if (supabaseId) {
-        const { error } = await supabase
-          .from('products')
-          .update({ section: 'portfolio' })
-          .eq('id', supabaseId);
-        if (error) {
-          console.error(`❌ Erreur mise à jour produit ${supabaseId}:`, error.message);
-        } else {
-          console.log(`✅ Produit ${supabaseId} déplacé en portfolio`);
-        }
-      }
+    if (session.payment_status === 'paid') {
+      recordSale(sessionId).catch(error => console.error('🔥 Vente non enregistrée :', error));
     }
 
     res.json({
@@ -191,7 +347,8 @@ app.get('/payment-status/:sessionId', async (req, res) => {
       amount:        session.amount_total / 100,
       address:       session.shipping_details?.address || session.customer_details?.address,
       phone:         session.customer_details?.phone,
-      products:      lineItems.data
+      products,
+      emailsByServer: Boolean(EMAILJS.privateKey)
     });
 
   } catch (error) {

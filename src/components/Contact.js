@@ -1,163 +1,201 @@
 import React, { useState } from 'react';
 import emailjs from '@emailjs/browser';
 import './Contact.css';
+import MarblingBath from './MarblingBath';
+import Ring from './Ring';
+import { EMAIL, EMAIL_PATTERN, escapeHtml } from './studio';
+
+// Réseaux : à remplir avec les adresses des vrais comptes. Vide = rien n'est affiché.
+const SOCIALS = [
+  // { name: 'Instagram', url: 'https://instagram.com/...' },
+  // { name: 'Pinterest', url: 'https://pinterest.com/...' },
+];
+
+// EmailJS
+const SERVICE_ID = 'service_dbld4x9';
+const TEMPLATE_ID = 'template_i3869up'; // template universel
+const PUBLIC_KEY = 'jfqgj4uQ-XdvWp_JP';
+
+const EMPTY = { name: '', email: '', message: '' };
+
+const validate = (data) => {
+  const errors = {};
+  if (!data.name.trim()) errors.name = 'Indiquez votre nom.';
+  if (!data.email.trim()) errors.email = 'Indiquez votre adresse email pour que je puisse vous répondre.';
+  else if (!EMAIL_PATTERN.test(data.email.trim())) errors.email = 'Cette adresse email semble incomplète.';
+  if (!data.message.trim()) errors.message = 'Écrivez votre message.';
+  return errors;
+};
+
+const MailIcon = () => (
+  <svg className="info-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <path d="M3.8 7 12 13l8.2-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+  </svg>
+);
+
+const PinIcon = () => (
+  <svg className="info-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+    <circle cx="12" cy="9.8" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+  </svg>
+);
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  });
-  
-  const [status, setStatus] = useState('');
+  const [formData, setFormData] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState('idle'); // idle | sending | success | error
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData((d) => ({ ...d, [name]: value }));
+    if (errors[name]) setErrors((err) => ({ ...err, [name]: undefined }));
+    if (status === 'success' || status === 'error') setStatus('idle');
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    // Validation simple
-    if (!formData.name || !formData.email || !formData.message) {
-      alert("Merci de remplir tous les champs !");
+    if (status === 'sending') return;
+    const found = validate(formData);
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) {
+      document.getElementById(`contact-${first}`)?.focus();
       return;
     }
 
     setStatus('sending');
 
-    // 👇 TES CLÉS EMAILJS
-    const serviceID = 'service_dbld4x9'; 
-    const templateAdminID = 'template_i3869up'; // Ton template Universel
-    const publicKey = 'jfqgj4uQ-XdvWp_JP';
+    const name = escapeHtml(formData.name.trim());
+    const email = escapeHtml(formData.email.trim());
+    const message = escapeHtml(formData.message.trim()).replace(/\n/g, '<br>');
 
-    // On prépare le contenu HTML pour ton template universel
     const messageHTML = `
-      <p><strong>De :</strong> ${formData.name}</p>
-      <p><strong>Email :</strong> <a href="mailto:${formData.email}">${formData.email}</a></p>
-      <div style="background:#f9f9f9; padding:15px; border-left:4px solid #d4af37; margin-top:10px;">
-        ${formData.message.replace(/\n/g, '<br>')}
+      <p><strong>De :</strong> ${name}</p>
+      <p><strong>Email :</strong> <a href="mailto:${email}">${email}</a></p>
+      <div style="background:#f9f9f9; padding:15px; border:1px solid #d4af37; margin-top:10px;">
+        ${message}
       </div>
     `;
 
     const templateParams = {
-      subject: `📩 Nouveau message de ${formData.name}`,
+      subject: `Nouveau message de ${formData.name.trim()}`,
       title: 'Nouveau Message Contact',
       html_content: messageHTML,
-      to_email: 'plinestudio25@gmail.com'
+      to_email: EMAIL,
     };
 
-    emailjs.send(serviceID, templateAdminID, templateParams, publicKey)
-      .then((response) => {
-        console.log('SUCCESS!', response.status, response.text);
+    emailjs
+      .send(SERVICE_ID, TEMPLATE_ID, templateParams, PUBLIC_KEY)
+      .then(() => {
         setStatus('success');
-        setFormData({ name: '', email: '', message: '' }); // Reset form
-        setTimeout(() => setStatus(''), 5000);
+        setFormData(EMPTY);
       })
       .catch((err) => {
-        console.error('FAILED...', err);
+        console.error('Envoi du message impossible', err);
         setStatus('error');
       });
   };
 
+  const field = (name) => ({
+    id: `contact-${name}`,
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    readOnly: status === 'sending',
+    'aria-required': 'true',
+    'aria-invalid': errors[name] ? 'true' : undefined,
+    'aria-describedby': errors[name] ? `contact-${name}-erreur` : undefined,
+  });
+
+  const fieldError = (name) =>
+    errors[name] && (
+      <p className="field-error" id={`contact-${name}-erreur`}>
+        {errors[name]}
+      </p>
+    );
+
   return (
     <div className="contact">
-      <div className="container">
-        <h1 className="section-title">Contactez-nous</h1>
-        <p className="section-subtitle">Une question ? Une commande personnalisée ?</p>
+      <section className="contact-bath" aria-labelledby="contact-titre">
+        <MarblingBath
+          className="bath-canvas"
+          label="Bain de marbrure : cliquez pour déposer une goutte, glissez pour peigner la couleur."
+        />
+        <div className="contact-copy">
+          <h1 id="contact-titre" className="contact-title">Contactez-moi</h1>
+          <p className="contact-subtitle">Une question ? Une commande personnalisée ?</p>
+        </div>
+      </section>
 
-        <div className="contact-content">
-          
-          {/* Bloc Informations (Gauche) */}
-          <div className="contact-info">
-            <h3>Informations</h3>
-            
-            <div className="info-item">
-              <span className="icon">📧</span>
-              <span>plinestudio25@gmail.com</span>
-            </div>
-            
-            <div className="info-item">
-              <span className="icon">📍</span>
-              <span>Lausanne, Suisse</span>
-            </div>
-
-            <div className="social-links">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="social-icon">
-                <span>Instagram</span>
-              </a>
-              <a href="https://pinterest.com" target="_blank" rel="noreferrer" className="social-icon">
-                <span>Pinterest</span>
-              </a>
-            </div>
+      <section className="contact-desk" aria-label="Écrire à Pauline">
+        <form className="contact-letter" onSubmit={handleSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="contact-name">Nom</label>
+            <input type="text" autoComplete="name" placeholder="Votre nom" {...field('name')} />
+            {fieldError('name')}
           </div>
 
-          {/* Bloc Formulaire (Droite) */}
-          <div className="contact-form-wrapper">
-            
-            <div className="form-group">
-              <label htmlFor="name">Nom</label>
-              <input 
-                type="text" 
-                id="name" 
-                name="name" 
-                value={formData.name} 
-                onChange={handleChange} 
-                placeholder="Votre nom" 
-                required 
-              />
-            </div>
+          <div className="field">
+            <label htmlFor="contact-email">Email</label>
+            <input type="email" autoComplete="email" inputMode="email" placeholder="votre@email.com" {...field('email')} />
+            {fieldError('email')}
+          </div>
 
-            <div className="form-group">
-              <label htmlFor="email">Email</label>
-              <input 
-                type="email" 
-                id="email" 
-                name="email" 
-                value={formData.email} 
-                onChange={handleChange} 
-                placeholder="votre@email.com" 
-                required 
-              />
-            </div>
+          <div className="field">
+            <label htmlFor="contact-message">Message</label>
+            <textarea rows="7" placeholder="Votre message..." {...field('message')} />
+            {fieldError('message')}
+          </div>
 
-            <div className="form-group">
-              <label htmlFor="message">Message</label>
-              <textarea 
-                id="message" 
-                name="message" 
-                rows="6" 
-                value={formData.message} 
-                onChange={handleChange} 
-                placeholder="Votre message..." 
-                required 
-              ></textarea>
-            </div>
-
-            <button 
-              onClick={handleSubmit} 
-              className="btn-primary btn-full"
-              disabled={status === 'sending'}
-              style={{ opacity: status === 'sending' ? 0.7 : 1 }}
+          <div className="letter-foot">
+            <button
+              type="submit"
+              className={`btn-drop letter-send ${status === 'success' ? 'is-sent' : ''}`}
+              aria-disabled={status === 'sending'}
+              aria-busy={status === 'sending'}
             >
-              {status === 'sending' ? 'Envoi en cours...' : 'Envoyer'}
+              <Ring />
+              {status === 'sending' ? 'Envoi en cours…' : 'Envoyer'}
             </button>
 
-            {/* Messages de confirmation / erreur */}
-            {status === 'success' && (
-              <p style={{ color: 'green', marginTop: '10px', fontWeight: 'bold' }}>
-                ✅ Message envoyé avec succès !
-              </p>
-            )}
-            {status === 'error' && (
-              <p style={{ color: 'red', marginTop: '10px', fontWeight: 'bold' }}>
-                ❌ Une erreur est survenue. Réessayez plus tard.
-              </p>
-            )}
-
+            <div className="letter-status" role="status" aria-live="polite">
+              {status === 'success' && (
+                <p className="status-ok">Merci, votre message est bien parti. Je vous répondrai dès que possible.</p>
+              )}
+              {status === 'error' && (
+                <p className="status-error">
+                  L'envoi n'a pas abouti. Réessayez dans un instant, ou écrivez-moi directement à{' '}
+                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+                </p>
+              )}
+            </div>
           </div>
-        </div>
-      </div>
+        </form>
+
+        <aside className="contact-card" aria-label="Coordonnées">
+          <a className="info-line" href={`mailto:${EMAIL}`}>
+            <MailIcon />
+            <span>{EMAIL}</span>
+          </a>
+          <p className="info-line">
+            <PinIcon />
+            <span>Lausanne, Suisse</span>
+          </p>
+          {SOCIALS.length > 0 && (
+            <ul className="social-list">
+              {SOCIALS.map((s) => (
+                <li key={s.name}>
+                  <a className="btn-line" href={s.url} target="_blank" rel="noreferrer">
+                    <Ring />
+                    {s.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </aside>
+      </section>
     </div>
   );
 };

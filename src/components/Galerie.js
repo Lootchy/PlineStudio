@@ -1,318 +1,248 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { ShoppingBag, Check } from 'lucide-react';
+import './Accueil.css';
 import './Galerie.css';
+import MarblingBath from './MarblingBath';
+import Dialog from './Dialog';
 import Cart from './Cart';
+import { formatPrice } from './studio';
+import useCartFlight from './useCartFlight';
 import { supabase } from './supabaseClient';
 
-// ─── COMPOSANT : Page de détail d'une œuvre ───────────────────────────────────
-const OeuvreDetail = ({ item, onClose }) => {
+const SECTIONS = {
+  vente: { label: 'En Vente', title: 'Œuvres Disponibles', subtitle: "Pièces uniques disponibles à l'acquisition" },
+  portfolio: { label: 'Portfolio', title: 'Archives & Expositions', subtitle: 'Retrospective des créations passées' },
+};
+
+const CATEGORIES = { peinture: 'Peinture', argile: 'Argile' };
+
+// Bouton d'ajout au panier : même comportement que sur l'accueil.
+const AddButton = ({ work, added, pulse, onAdd }) => (
+  <button
+    className={`sheet-add ${added ? 'is-added' : ''} ${pulse ? 'just-added' : ''}`}
+    onClick={(e) => onAdd(work, e)}
+    disabled={added}
+  >
+    {added ? (
+      <><Check size={16} strokeWidth={2} aria-hidden="true" /> Dans le panier</>
+    ) : (
+      <><ShoppingBag size={16} strokeWidth={1.75} aria-hidden="true" /> Ajouter au panier</>
+    )}
+  </button>
+);
+
+// ─── Fiche d'une œuvre ───────────────────────────────────────────────────────
+const OeuvreDetail = ({ item, added, pulse, onAdd, onClose }) => {
   return (
-    <div className="oeuvre-detail-overlay" onClick={onClose}>
-      <div className="oeuvre-detail-modal" onClick={e => e.stopPropagation()}>
-        <button className="oeuvre-detail-close" onClick={onClose}>✕</button>
-        <div className="oeuvre-detail-content">
-          <div className="oeuvre-detail-image">
-            <img src={item.image} alt={item.name} />
-          </div>
-          <div className="oeuvre-detail-info">
-            <h2>{item.name}</h2>
-            {item.year && <p className="oeuvre-detail-year">Réalisé en {item.year}</p>}
-            {item.description && (
-              <div className="oeuvre-detail-description">
-                <h4>Description</h4>
-                <p>{item.description}</p>
-              </div>
-            )}
-            {item.forSale && item.price && (
-              <p className="oeuvre-detail-price">
-                {String(item.price).replace('€', '').trim()} CHF
-              </p>
-            )}
-            <span className={`oeuvre-detail-badge ${item.forSale ? 'badge-vente' : 'badge-portfolio'}`}>
-              {item.forSale ? '🎨 En vente' : '📁 Portfolio'}
-            </span>
-          </div>
-        </div>
+    <Dialog className="fiche" titleId="fiche-titre" closeLabel="Fermer la fiche" onClose={onClose}>
+      <figure className="fiche-print">
+        <img src={item.image} alt={item.name} decoding="async" />
+      </figure>
+      <div className="fiche-text">
+        <p className="fiche-tag">{item.forSale ? 'En vente' : 'Portfolio'}</p>
+        <h2 id="fiche-titre" className="fiche-title">{item.name}</h2>
+        {item.year && <p className="fiche-year">Réalisé en {item.year}</p>}
+        {item.description && <p className="fiche-description">{item.description}</p>}
+        {item.forSale && item.price && (
+          <>
+            <p className="fiche-price">{formatPrice(item.price)} CHF</p>
+            <AddButton work={item} added={added} pulse={pulse} onAdd={onAdd} />
+          </>
+        )}
       </div>
-    </div>
+    </Dialog>
   );
 };
 
-// ─── COMPOSANT PRINCIPAL : Galerie ───────────────────────────────────────────
-const Galerie = () => {
-  const [selectedCollection, setSelectedCollection] = useState('tout');
-  const [selectedSection, setSelectedSection] = useState('vente');
-  const [cartItems, setCartItems] = useState([]);
+// ─── Galerie ────────────────────────────────────────────────────────────────
+const Galerie = ({ cartItems = [], setCartItems }) => {
+  const [section, setSection] = useState('vente');
+  const [category, setCategory] = useState('tout');
+  const [items, setItems] = useState([]);
+  const [status, setStatus] = useState('loading'); // loading | ready | error
+  const [loaded, setLoaded] = useState({});
+  const [selected, setSelected] = useState(null);
   const [showCart, setShowCart] = useState(false);
-  const [selectedOeuvre, setSelectedOeuvre] = useState(null);
-
-  // Upload photo portfolio
-  const [showUploadModal, setShowUploadModal] = useState(false);
-  const [uploadFile, setUploadFile] = useState(null);
-  const [uploadData, setUploadData] = useState({ name: '', year: '', description: '' });
-  const [uploading, setUploading] = useState(false);
-
-  const [products, setProducts] = useState({
-    vente: { argile: [], peinture: [] },
-    portfolio: { argile: [], peinture: [] }
-  });
-  const [loading, setLoading] = useState(true);
+  const { inCart, addToCart, justAdded, flyers, bump, pillRef } = useCartFlight(cartItems, setCartItems);
+  const closeFiche = useCallback(() => setSelected(null), []);
 
   useEffect(() => {
-    loadProducts();
+    let alive = true;
+    (async () => {
+      try {
+        const { data, error } = await supabase.from('products').select('*');
+        if (error) throw error;
+        if (!alive) return;
+        setItems(
+          (data || [])
+            .filter((item) => SECTIONS[item.section] && CATEGORIES[item.category])
+            .map((item) => ({
+              id: item.id,
+              name: item.name,
+              description: item.description || '',
+              category: item.category,
+              section: item.section,
+              price: item.price,
+              year: item.year,
+              image: item.image_url,
+              forSale: item.section === 'vente',
+            }))
+        );
+        setStatus('ready');
+      } catch (err) {
+        console.error('Erreur chargement produits:', err);
+        if (alive) setStatus('error');
+      }
+    })();
+    return () => { alive = false; };
   }, []);
 
-  const loadProducts = async () => {
-    setLoading(true);
-    try {
-      const { data, error } = await supabase.from('products').select('*');
-      if (error) throw error;
+  const inSection = items.filter((item) => item.section === section);
+  // Les filtres n'apparaissent que s'il y a vraiment plusieurs matières à trier.
+  const present = Object.keys(CATEGORIES).filter((c) => inSection.some((item) => item.category === c));
+  const shown = category === 'tout' ? inSection : inSection.filter((item) => item.category === category);
+  const copy = SECTIONS[section];
 
-      const structuredData = {
-        vente: { argile: [], peinture: [] },
-        portfolio: { argile: [], peinture: [] }
-      };
-
-      data.forEach(item => {
-        if (structuredData[item.section] && structuredData[item.section][item.category]) {
-          structuredData[item.section][item.category].push({
-            id: item.id,
-            name: item.name,
-            description: item.description || '',
-            category: item.category,
-            price: item.price,
-            year: item.year,
-            image: item.image_url,
-            forSale: item.section === 'vente'
-          });
-        }
-      });
-
-      setProducts(structuredData);
-    } catch (error) {
-      console.error('Erreur chargement produits:', error);
-    } finally {
-      setLoading(false);
-    }
+  const pickSection = (key) => {
+    setSection(key);
+    setCategory('tout');
   };
-
-  const getDisplayItems = () => {
-    if (!products[selectedSection]) return [];
-    const collections = products[selectedSection];
-    const allItems = [...(collections.argile || []), ...(collections.peinture || [])];
-    if (selectedCollection === 'tout') return allItems;
-    return collections[selectedCollection] || [];
-  };
-
-  const addToCart = (item) => {
-    setCartItems([...cartItems, item]);
-    alert('Ajouté au panier');
-  };
-
-  // ─── Upload photo portfolio ─────────────────────────────────────────────────
-  const handlePortfolioUpload = async () => {
-    if (!uploadFile || !uploadData.name) {
-      alert('Veuillez renseigner le nom et une image.');
-      return;
-    }
-    setUploading(true);
-    try {
-      const fileExt = uploadFile.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('products-images')
-        .upload(fileName, uploadFile);
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('products-images')
-        .getPublicUrl(fileName);
-
-      const { error: insertError } = await supabase.from('products').insert([{
-        name: uploadData.name,
-        description: uploadData.description,
-        year: uploadData.year,
-        category: 'peinture',
-        section: 'portfolio',
-        image_url: publicUrl,
-        price: null,
-        weight: 0,
-        forSale: false
-      }]);
-      if (insertError) throw insertError;
-
-      alert('✅ Peinture ajoutée au portfolio !');
-      setShowUploadModal(false);
-      setUploadFile(null);
-      setUploadData({ name: '', year: '', description: '' });
-      loadProducts();
-    } catch (err) {
-      alert('Erreur : ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const displayItems = getDisplayItems();
-
-  if (loading) return (
-    <div className="loader-wrapper" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '50vh' }}>
-      <div className="loader"></div>
-      <p style={{ marginTop: '20px', fontFamily: 'Montserrat' }}>Chargement de la galerie...</p>
-    </div>
-  );
 
   return (
     <div className="galerie">
-      <div className="container">
-        <div className="galerie-header">
-          <div className="section-selector">
-            <button
-              className={`section-btn ${selectedSection === 'vente' ? 'active' : ''}`}
-              onClick={() => { setSelectedSection('vente'); setSelectedCollection('tout'); }}
-            >
-              En Vente
-            </button>
-            <button
-              className={`section-btn ${selectedSection === 'portfolio' ? 'active' : ''}`}
-              onClick={() => { setSelectedSection('portfolio'); setSelectedCollection('tout'); }}
-            >
-              Portfolio
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-            {selectedSection === 'portfolio' && (
-              <button className="btn-secondary btn-small" onClick={() => setShowUploadModal(true)}>
-                ➕ Ajouter une peinture
-              </button>
-            )}
-            <button className="cart-button" onClick={() => setShowCart(true)}>
-              <span className="cart-icon">🛒</span>
-              Panier ({cartItems.length})
-            </button>
-          </div>
-        </div>
-
-        <div className="section-description">
-          <h2>{selectedSection === 'vente' ? 'Œuvres Disponibles' : 'Archives & Expositions'}</h2>
-          <p>{selectedSection === 'vente' ? "Pièces uniques disponibles à l'acquisition" : "Retrospective des créations passées"}</p>
-        </div>
-
-        <div className="filters">
-          <button
-            className={`filter-btn ${selectedCollection === 'tout' ? 'active' : ''}`}
-            onClick={() => setSelectedCollection('tout')}
-          >
-            Tout voir
-          </button>
-          <button
-            className={`filter-btn ${selectedCollection === 'peinture' ? 'active' : ''}`}
-            onClick={() => setSelectedCollection('peinture')}
-          >
-            Peinture
-          </button>
-        </div>
-
-        {displayItems.length === 0 ? (
-          <p className="no-items">Aucune œuvre dans cette catégorie pour le moment.</p>
-        ) : (
-          <div className="gallery-grid">
-            {displayItems.map(item => (
-              <div
-                key={item.id}
-                className="gallery-card"
-                style={{ cursor: 'pointer' }}
-                onClick={() => setSelectedOeuvre(item)}
+      <section className="galerie-bath" aria-labelledby="galerie-titre">
+        <MarblingBath
+          className="bath-canvas"
+          label="Bain de marbrure : cliquez pour déposer une goutte, glissez pour peigner la couleur."
+        />
+        <div className="galerie-copy">
+          <h1 id="galerie-titre" className="galerie-title" key={section}>{copy.title}</h1>
+          <p className="galerie-subtitle">{copy.subtitle}</p>
+          <div className="galerie-switch" role="group" aria-label="Choisir les œuvres affichées">
+            {Object.entries(SECTIONS).map(([key, s]) => (
+              <button
+                key={key}
+                className={`switch-btn ${section === key ? 'is-on' : ''}`}
+                aria-pressed={section === key}
+                onClick={() => pickSection(key)}
               >
-                <div className={`card-image ${item.category}`}>
-                  <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  <div className="card-hover-overlay">
-                    <span>Voir les détails</span>
-                  </div>
-                  {!item.forSale && <div className="not-for-sale-badge">Portfolio</div>}
-                </div>
-
-                <div className="gallery-info">
-                  <h3>{item.name}</h3>
-                  {item.forSale ? (
-                    <>
-                      <p className="price">{String(item.price).replace('€', '').trim()} CHF</p>
-                      <button
-                        className="btn-primary btn-small"
-                        onClick={e => { e.stopPropagation(); addToCart(item); }}
-                      >
-                        Ajouter au panier
-                      </button>
-                    </>
-                  ) : (
-                    <p className="year">Réalisé en {item.year}</p>
-                  )}
-                </div>
-              </div>
+                {s.label}
+              </button>
             ))}
           </div>
+          {present.length > 1 && (
+            <div className="galerie-filters" role="group" aria-label="Filtrer par matière">
+              {['tout', ...present].map((c) => (
+                <button
+                  key={c}
+                  className={`filter-chip ${category === c ? 'is-on' : ''}`}
+                  aria-pressed={category === c}
+                  onClick={() => setCategory(c)}
+                >
+                  {c === 'tout' ? 'Tout voir' : CATEGORIES[c]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="galerie-sheets" aria-label={copy.title}>
+        {status === 'loading' && (
+          <ul className="galerie-grid" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="sheet sheet-ghost" aria-hidden="true">
+                <div className="sheet-paper">
+                  <div className="sheet-image" />
+                  <div className="sheet-line" />
+                  <div className="sheet-line short" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {status === 'error' && (
+          <p className="galerie-empty">
+            La galerie n'a pas pu être chargée. Vérifiez votre connexion puis rechargez la page.
+          </p>
+        )}
+
+        {status === 'ready' && shown.length === 0 && (
+          <p className="galerie-empty">Aucune œuvre dans cette catégorie pour le moment.</p>
+        )}
+
+        {status === 'ready' && shown.length > 0 && (
+          <ul className="galerie-grid" key={`${section}-${category}`}>
+            {shown.map((work, i) => (
+              <li key={work.id} className="sheet" style={{ '--i': Math.min(i, 8) }}>
+                <div className="sheet-paper">
+                  <button
+                    className={`sheet-image sheet-open ${loaded[work.id] ? 'is-loaded' : ''}`}
+                    onClick={() => setSelected(work)}
+                    aria-label={`Voir la fiche de « ${work.name} »`}
+                  >
+                    <img
+                      src={work.image}
+                      alt=""
+                      width="400"
+                      height="500"
+                      loading={i < 3 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      onLoad={() => setLoaded((m) => ({ ...m, [work.id]: true }))}
+                    />
+                  </button>
+                  <div className="sheet-body">
+                    <h3 className="sheet-name">{work.name}</h3>
+                    {work.year && <p className="sheet-year">Réalisé en {work.year}</p>}
+                    {work.forSale && (
+                      <>
+                        <p className="sheet-price">{formatPrice(work.price)} CHF</p>
+                        <AddButton
+                          work={work}
+                          added={inCart(work.id)}
+                          pulse={justAdded === work.id}
+                          onAdd={addToCart}
+                        />
+                      </>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="cart-float-zone" role="status" aria-live="polite">
+        {cartItems.length > 0 && (
+          <button ref={pillRef} className="cart-float" onClick={() => setShowCart(true)}>
+            <span key={bump} className="cart-float-count">{cartItems.length}</span>
+            <span>{cartItems.length > 1 ? 'œuvres' : 'œuvre'} dans le panier</span>
+            <span className="cart-float-action">
+              <ShoppingBag size={16} strokeWidth={1.75} aria-hidden="true" /> Voir le panier
+            </span>
+          </button>
         )}
       </div>
 
-      {/* Modal détail œuvre */}
-      {selectedOeuvre && (
-        <OeuvreDetail item={selectedOeuvre} onClose={() => setSelectedOeuvre(null)} />
-      )}
+      {flyers.map((f) => (
+        <span
+          key={f.id}
+          className="cart-flyer"
+          aria-hidden="true"
+          style={{ left: f.x0, top: f.y0, '--dx': `${f.dx}px`, '--dy': `${f.dy}px` }}
+        />
+      ))}
 
-      {/* Modal upload portfolio */}
-      {showUploadModal && (
-        <div className="oeuvre-detail-overlay" onClick={() => setShowUploadModal(false)}>
-          <div className="oeuvre-detail-modal upload-modal" onClick={e => e.stopPropagation()}>
-            <button className="oeuvre-detail-close" onClick={() => setShowUploadModal(false)}>✕</button>
-            <h2>Ajouter une peinture au portfolio</h2>
-            <div className="form-group" style={{ marginTop: '20px' }}>
-              <label>Titre de l'œuvre *</label>
-              <input
-                type="text"
-                placeholder="Ex: Forêt boréale"
-                value={uploadData.name}
-                onChange={e => setUploadData({ ...uploadData, name: e.target.value })}
-                style={{ width: '100%', padding: '10px', marginTop: '6px', border: '1px solid #ddd', borderRadius: '8px' }}
-              />
-            </div>
-            <div className="form-group" style={{ marginTop: '14px' }}>
-              <label>Année</label>
-              <input
-                type="text"
-                placeholder="Ex: 2024"
-                value={uploadData.year}
-                onChange={e => setUploadData({ ...uploadData, year: e.target.value })}
-                style={{ width: '100%', padding: '10px', marginTop: '6px', border: '1px solid #ddd', borderRadius: '8px' }}
-              />
-            </div>
-            <div className="form-group" style={{ marginTop: '14px' }}>
-              <label>Description</label>
-              <textarea
-                placeholder="Techniques, matières, inspiration..."
-                rows="4"
-                value={uploadData.description}
-                onChange={e => setUploadData({ ...uploadData, description: e.target.value })}
-                style={{ width: '100%', padding: '10px', marginTop: '6px', border: '1px solid #ddd', borderRadius: '8px', resize: 'vertical' }}
-              ></textarea>
-            </div>
-            <div className="form-group" style={{ marginTop: '14px' }}>
-              <label>Photo *</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={e => setUploadFile(e.target.files[0])}
-                style={{ marginTop: '6px' }}
-              />
-            </div>
-            <div style={{ display: 'flex', gap: '12px', marginTop: '24px' }}>
-              <button className="btn-secondary" onClick={() => setShowUploadModal(false)}>Annuler</button>
-              <button className="btn-primary" onClick={handlePortfolioUpload} disabled={uploading}>
-                {uploading ? '⏳ Envoi...' : '✅ Ajouter au portfolio'}
-              </button>
-            </div>
-          </div>
-        </div>
+      {selected && (
+        <OeuvreDetail
+          item={selected}
+          added={inCart(selected.id)}
+          pulse={justAdded === selected.id}
+          onAdd={addToCart}
+          onClose={closeFiche}
+        />
       )}
 
       {showCart && (

@@ -10,6 +10,7 @@ import Contact from './components/Contact';
 import APropos from './components/APropos';
 import Footer from './components/Footer';
 import Success from './components/Success';
+import Ring from './components/Ring';
 import AdminLogin from './components/Admin/AdminLogin';
 import AdminPanel from './components/Admin/AdminPanel';
 
@@ -17,6 +18,8 @@ function App() {
   const [currentPage, setCurrentPage] = useState('accueil');
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Panier partagé entre l'accueil et la galerie
+  const [cartItems, setCartItems] = useState([]);
 
   // 1. GESTION DE LA SÉCURITÉ (SUPABASE)
   useEffect(() => {
@@ -49,14 +52,23 @@ function App() {
       }
     }, []);
 
+  // Quitter une page ouverte par son adresse (?page=…) nettoie l'adresse :
+  // recharger ensuite ne ramène pas en arrière.
+  const goTo = (page) => {
+    if (window.location.search) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+    }
+    setCurrentPage(page);
+  };
+
   // 3. GESTION DES TITRES
   useEffect(() => {
     const titles = {
       accueil: 'Pline-studio - Peintures',
       galerie: 'Galerie - Pline-studio',
-      apropos: 'À Propos - Pline-studio',
+      apropos: 'À propos - Pline-studio',
       contact: 'Contact - Pline-studio',
-      success: 'Paiement réussi - Pline-studio',
+      success: 'Votre commande - Pline-studio',
       admin: 'Administration - Pline-studio'
     };
     document.title = titles[currentPage] || 'Pline-studio';
@@ -64,7 +76,7 @@ function App() {
 
   // 4. AFFICHAGE DES PAGES
   const renderPage = () => {
-    if (loading) return <div className="loader-wrapper"><div className="loader"></div></div>;
+    if (loading) return <div className="page-wait" role="status" aria-label="Chargement"><Ring /></div>;
 
     if (currentPage === 'admin') {
       // SI PAS CONNECTÉ -> LOGIN
@@ -78,32 +90,32 @@ function App() {
 
     switch(currentPage) {
       case 'accueil':
-        return <Accueil setCurrentPage={setCurrentPage} />;
+        return <Accueil setCurrentPage={goTo} cartItems={cartItems} setCartItems={setCartItems} />;
       case 'galerie':
-        return <Galerie />;
+        return <Galerie cartItems={cartItems} setCartItems={setCartItems} />;
       case 'contact':
         return <Contact />;
       case 'apropos':
-        return <APropos />;
+        return <APropos setCurrentPage={goTo} />;
       case 'success':
-        return <Success />;
+        return <Success setCurrentPage={goTo} />;
       default:
-        return <Accueil setCurrentPage={setCurrentPage} />;
+        return <Accueil setCurrentPage={goTo} cartItems={cartItems} setCartItems={setCartItems} />;
     }
   };
 
   return (
     <div className="App">
-      {currentPage !== 'success' && currentPage !== 'admin' && (
-        <Navbar currentPage={currentPage} setCurrentPage={setCurrentPage} />
+      {currentPage !== 'admin' && (
+        <Navbar currentPage={currentPage} setCurrentPage={goTo} />
       )}
       
-      <main className="main-content">
+      <main className="main-content" tabIndex={-1}>
         {renderPage()}
       </main>
       
-      {currentPage !== 'success' && currentPage !== 'admin' && (
-        <Footer setCurrentPage={setCurrentPage} />
+      {currentPage !== 'admin' && (
+        <Footer setCurrentPage={goTo} />
       )}
     </div>
   );
